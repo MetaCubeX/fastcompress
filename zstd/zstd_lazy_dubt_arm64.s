@@ -470,15 +470,24 @@ search:
 	MOVD  ip+8(FP), R2
 	ADD   R2, R1, R4
 
-	// hash, and the first candidate
 	MOVD  (R4), R16
 	MOVD  BP_PRIME(R25), R17
+	MOVD  BP_HSHIFT(R25), R19
+	MOVD  BP_HASH(R25), R20
+
+	// Prefetch the main hash slot at ip+2. For mls 3..6 the hash uses
+	// at most six bytes, all in the current load even at the block end.
+	LSR   $16, R16, R5
+	MUL   R17, R5, R5
+	LSR   R19, R5, R5
+	ADD   R5<<2, R20, R5
+	PRFM  (R5), PLDL1KEEP
+
+	// hash, and the first candidate
 	MUL   R17, R16, R16
-	MOVD  BP_HSHIFT(R25), R17
-	LSR   R17, R16, R16
+	LSR   R19, R16, R16
 	MOVD  R16, 16(RSP)
-	MOVD  BP_HASH(R25), R17
-	MOVWU (R17)(R16<<2), R9
+	MOVWU (R20)(R16<<2), R9
 
 	// btLow = btMask < curr ? curr - btMask : 0
 	SUBSW R12, R24, R14

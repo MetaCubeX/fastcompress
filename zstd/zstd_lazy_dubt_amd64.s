@@ -378,7 +378,7 @@ bbad:
 // 80(SP) the position being inserted (C's idx), 84(SP) its btLow, 88(SP)
 // minMatch (3 or 4), 92(SP) the mask of its bytes in a 32-bit load.
 //
-// Bounds: btGetAllNoDict checks 0 < ip, ip + 8 <= iLimit <= len(b) and
+// BOUNDS: btGetAllNoDict checks 0 < ip, ip + 8 <= iLimit <= len(b) and
 // lowestValid <= curr; btAsmSetup checks the table sizes and lowestValid >=
 // baseIdx. So windowLow (>= lowestValid) and matchLow lie in [baseIdx,
 // curr]; a repcode is read only at an index in [windowLow, curr) (4 bytes,
@@ -527,14 +527,23 @@ search:
 	MOVQ ip+8(FP), R8
 	LEAQ (SI)(R8*1), BX
 
+	MOVQ (BX), DX
+	MOVQ BP_HSHIFT(AX), CX
+	MOVQ BP_HASH(AX), R11
+
+	// Prefetch the main hash slot at ip+2. For mls 3..6 the hash uses
+	// at most six bytes, all in the current load even at the block end.
+	MOVQ  DX, R10
+	SHRQ  $16, R10
+	IMULQ BP_PRIME(AX), R10
+	SHRQ  CX, R10
+	PREFETCHT0 (R11)(R10*4)
+
 	// hash, and the first candidate
-	MOVQ  (BX), DX
 	IMULQ BP_PRIME(AX), DX
-	MOVQ  BP_HSHIFT(AX), CX
 	SHRQ  CX, DX
 	MOVQ  DX, 48(SP)
-	MOVQ  BP_HASH(AX), CX
-	MOVL  (CX)(DX*4), CX
+	MOVL  (R11)(DX*4), CX
 	MOVL  CX, 72(SP)
 
 	// btLow = btMask < curr ? curr - btMask : 0
