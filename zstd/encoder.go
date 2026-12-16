@@ -130,9 +130,8 @@ func NewWriter(w io.Writer, opts ...EOption) (*Encoder, error) {
 
 // makeCDict digests the dictionary of o (nil if none), as C's
 // ZSTD_initLocalDict does at a context's first frame: from the context's
-// requested parameters. The CDict's stored state depends only on the
-// dictionary, the level and the window size, and ResetWithOptions can
-// change neither of the last two.
+// requested parameters. The CDict depends on the dictionary, compression
+// level, window size and source size hint.
 func makeCDict(o *encoderOptions) (*cdict, error) {
 	if o.dict == nil {
 		return nil, nil
@@ -185,6 +184,7 @@ func configureParams(c *cctx, o *encoderOptions) {
 	}
 	c.setLevel(level)
 	c.setChecksum(o.checksum)
+	c.requestedParams.srcSizeHint = o.srcSizeHint
 	_ = c.setWindowLog(o.windowLog) // in range: validated by WithWindowSize
 	c.requestedParams.literalCompressionMode = o.literalCompressionMode()
 	c.requestedParams.nbWorkers = o.nbWorkers()
@@ -506,7 +506,7 @@ func (e *Encoder) ResetWithOptions(w io.Writer, opts ...EOption) error {
 	newDict := len(o.dict) != len(e.o.dict) || len(o.dict) > 0 && &o.dict[0] != &e.o.dict[0] ||
 		o.dictRaw != e.o.dictRaw || o.dictID != e.o.dictID
 	cd := e.cd
-	if newDict {
+	if newDict || (o.dict != nil && o.srcSizeHint != e.o.srcSizeHint) {
 		var err error
 		if cd, err = makeCDict(&o); err != nil {
 			return err // nothing is reset

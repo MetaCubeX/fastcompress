@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"math/bits"
 	"runtime"
 	"strings"
@@ -27,6 +28,7 @@ const (
 //
 //	WithEncoderLevel             ZSTD_c_compressionLevel 1/3/7/11
 //	WithEncoderCRC               ZSTD_c_checksumFlag (default on)
+//	WithEncoderSrcSizeHint       ZSTD_c_srcSizeHint (default 0)
 //	WithWindowSize               ZSTD_c_windowLog = log2(n)
 //	WithNoEntropyCompression     ZSTD_c_literalCompressionMode = ZSTD_ps_disable
 //	WithAllLitEntropyCompression ZSTD_c_literalCompressionMode = ZSTD_ps_enable
@@ -62,6 +64,7 @@ type encoderOptions struct {
 	level        EncoderLevel
 	zlevel       int // WithEncoderZstdLevel: C level 1..22; 0 = use level
 	checksum     bool
+	srcSizeHint  uint64 // estimated source size for streams of unknown length
 	windowLog    uint32 // 0 = level default
 	maxEncodeAll int    // max concurrent EncodeAll calls (contexts held at once)
 	concBlocks   bool   // WithConcurrentBlocks: C's multithreaded compressor, see nbWorkers
@@ -175,11 +178,29 @@ func WithConcurrentBlocks(b bool) EOption {
 	return func(o *encoderOptions) error { o.concBlocks = b; return nil }
 }
 
+// WithEncoderSrcSizeHint estimates the uncompressed byte count for choosing
+// compression parameters when a stream's length is unknown. Unlike
+// ResetContentSize, it neither writes a size into the frame nor requires
+// the stream to have that length. A known content size takes precedence.
+//
+// Zero clears the hint. Negative sizes are invalid. Values above math.MaxInt32
+// are capped at that limit to fit ZSTD_c_srcSizeHint. Can be changed with
+// ResetWithOptions.
+func WithEncoderSrcSizeHint(size int64) EOption {
+	return func(o *encoderOptions) error {
+		if size < 0 {
+			return fmt.Errorf("zstd: source size hint must be non-negative, got %d", size)
+		}
+		o.srcSizeHint = uint64(min(size, math.MaxInt32))
+		return nil
+	}
+}
+
 // WithWindowSize will set the maximum allowed back-reference distance.
 // The value must be a power of two between MinWindowSize and MaxWindowSize.
 // A larger value will enable better compression but allocate more memory and,
 // for above-default values, take considerably longer.
-// The default value is determined by the compression level and max 8MB.
+// The default value depends on the compression level and source size.
 // Cannot be changed with ResetWithOptions.
 //
 // C: ZSTD_c_windowLog = log2(n). Like C, the window is still reduced to fit
@@ -325,8 +346,8 @@ func WithEncoderLevel(l EncoderLevel) EOption {
 // WithEncoderLevel. The output is C's at that level, including C's
 // long-distance matching, which C enables by itself for levels 16 to 22
 // with a window log of 27 or more (ZSTD_resolveEnableLdm: btopt or above;
-// level 22 above 64 MiB or of unknown size, or a WithWindowSize of 128 MiB
-// or more).
+// level 22 above 64 MiB or of unknown size without a hint, or a
+// WithWindowSize of 128 MiB or more).
 // Cannot be changed with ResetWithOptions.
 //
 // Extension (klauspost has no equivalent). C: ZSTD_c_compressionLevel.

@@ -11,6 +11,7 @@
  *                   0: content size is UNKNOWN (ZSTD_CONTENTSIZE_UNKNOWN); the
  *                   frame header carries no content size.
  *   -window-log W   ZSTD_c_windowLog (default 0 = level default)
+ *   -src-size-hint N  ZSTD_c_srcSizeHint (default 0 = no estimate)
  *   -dict FILE      dictionary file (ZSTD_dct_auto unless -raw-dict 1), loaded
  *                   once into the context with ZSTD_CCtx_loadDictionary_advanced
  *                   (ZSTD_dlm_byCopy): C digests it into a local CDict from the
@@ -286,6 +287,7 @@ static void dieErr(size_t rc) {
 
 typedef struct {
     int level, checksum, pledged, windowLog, rawDict, tablelog, flags, litMode, row, ldm, workers, jobSize, overlapLog;
+    int srcSizeHint;
     const char* cparams;
     const char* dictFile;
     unsigned long long seed;
@@ -341,6 +343,7 @@ static void parseOpts(int argc, char** argv, Opts* o, int defaultPledged) {
         if      (!strcmp(a, "-level"))      o->level = atoi(v);
         else if (!strcmp(a, "-pledged"))    o->pledged = atoi(v);
         else if (!strcmp(a, "-window-log")) o->windowLog = atoi(v);
+        else if (!strcmp(a, "-src-size-hint")) o->srcSizeHint = atoi(v);
         else if (!strcmp(a, "-dict"))       o->dictFile = v;
         else if (!strcmp(a, "-raw-dict"))   o->rawDict = atoi(v);
         else if (!strcmp(a, "-lit-mode"))   o->litMode = atoi(v);
@@ -395,6 +398,10 @@ static ZSTD_CCtx* newCCtx(const Opts* o) {
     if (o->windowLog) {
         r = ZSTD_CCtx_setParameter(c, ZSTD_c_windowLog, o->windowLog);
         if (ZSTD_isError(r)) dieZ("set windowLog", r);
+    }
+    if (o->srcSizeHint) {
+        r = ZSTD_CCtx_setParameter(c, ZSTD_c_srcSizeHint, o->srcSizeHint);
+        if (ZSTD_isError(r)) dieZ("set srcSizeHint", r);
     }
     if (o->litMode) {
         r = ZSTD_CCtx_setParameter(c, ZSTD_c_literalCompressionMode, o->litMode);

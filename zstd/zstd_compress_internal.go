@@ -61,6 +61,7 @@ type cctxParams struct {
 	cParams                compressionParameters
 	fParams                frameParameters
 	compressionLevel       int
+	srcSizeHint            uint64 // ZSTD_c_srcSizeHint (0 = no estimate)
 	literalCompressionMode paramSwitch
 	useRowMatchFinder      paramSwitch
 	postBlockSplitter      paramSwitch

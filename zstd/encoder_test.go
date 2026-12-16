@@ -169,6 +169,7 @@ func TestEncodeAllOptionsCref(t *testing.T) {
 		cargs []string
 	}{
 		{"crc-off", []EOption{WithEncoderCRC(false)}, []string{"-checksum", "0"}},
+		{"src-size-hint", []EOption{WithEncoderSrcSizeHint(8192)}, []string{"-src-size-hint", "8192"}},
 		{"window-1KiB", []EOption{WithWindowSize(MinWindowSize)}, []string{"-window-log", "10"}},
 		{"window-128KiB", []EOption{WithWindowSize(128 << 10)}, []string{"-window-log", "17"}},
 		{"window-max", []EOption{WithWindowSize(MaxWindowSize)}, []string{"-window-log", "29"}},
@@ -394,6 +395,7 @@ func TestEncodeAllEveryLevelPorted(t *testing.T) {
 
 func TestEncoderOptionErrors(t *testing.T) {
 	bad := map[string]EOption{
+		"hint-negative":     WithEncoderSrcSizeHint(-1),
 		"window-below-min":  WithWindowSize(MinWindowSize / 2),
 		"window-above-max":  WithWindowSize(MaxWindowSize * 2),
 		"window-not-pow2":   WithWindowSize(3 << 10),
@@ -418,6 +420,114 @@ func TestEncoderOptionErrors(t *testing.T) {
 		if _, err := NewWriter(nil, o); err != nil {
 			t.Errorf("good option %d: %v", i, err)
 		}
+	}
+}
+
+func TestEncoderSrcSizeHint(t *testing.T) {
+	src := bytes.Repeat([]byte("abcdefgh"), 12<<10)
+	e := newTestEncoder(t, WithEncoderZstdLevel(3), WithEncoderConcurrency(1), WithEncoderSrcSizeHint(32<<10))
+	d := newTestDecoder(t)
+	sc := streamCase{chunk: 4096}
+	check := func(window uint64) {
+		t.Helper()
+		b, err := writerStream(e, sc, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var h Header
+		if err := h.Decode(b); err != nil {
+			t.Fatal(err)
+		}
+		if h.HasFCS || h.WindowSize != window {
+			t.Fatalf("HasFCS=%t, window=%d, want unknown size and window=%d", h.HasFCS, h.WindowSize, window)
+		}
+		if got, err := d.DecodeAll(b, nil); err != nil || !bytes.Equal(got, src) {
+			t.Fatalf("round trip failed: %v", err)
+		}
+	}
+	check(32 << 10) // underestimate
+	if err := e.ResetWithOptions(nil, WithEncoderSrcSizeHint(200<<10)); err != nil {
+		t.Fatal(err)
+	}
+	check(256 << 10) // overestimate
+	if err := e.ResetWithOptions(nil, WithEncoderSrcSizeHint(0)); err != nil {
+		t.Fatal(err)
+	}
+	check(2 << 20) // level 3, unknown size
+	if err := e.ResetWithOptions(nil, WithEncoderSrcSizeHint(1<<40)); err != nil || e.o.srcSizeHint != 1<<31-1 {
+		t.Fatalf("large hint: %d, %v", e.o.srcSizeHint, err)
+	}
+}
+
+// A 16 MiB window alone still leaves level 22's 512 MiB chain table.
+// Check the table sizes without actually allocating them.
+func TestEncoderSrcSizeHintMatchTables(t *testing.T) {
+	const size = 13 << 20
+	e := newTestEncoder(t, WithEncoderZstdLevel(22), WithEncoderSrcSizeHint(size))
+	c := e.newCCtx()
+	got := getCParamsFromCCtxParams(&c.requestedParams, contentSizeUnknown, 0, cpmNoAttachDict)
+	if want := getCParams(22, size, 0); got != want {
+		t.Fatalf("hinted parameters %+v, want %+v", got, want)
+	}
+}
+
+func TestEncoderSrcSizeHintKnownSize(t *testing.T) {
+	src := readTestdata(t, "dickens-32k.raw")
+	plain := newTestEncoder(t)
+	hinted := newTestEncoder(t, WithEncoderSrcSizeHint(1024))
+	if !bytes.Equal(hinted.EncodeAll(src, nil), plain.EncodeAll(src, nil)) {
+		t.Fatal("hint overrode EncodeAll size")
+	}
+	sc := streamCase{pledged: int64(len(src)), chunk: 1024}
+	want, err := writerStream(plain, sc, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := writerStream(hinted, sc, src)
+	if err != nil || !bytes.Equal(got, want) {
+		t.Fatalf("hint overrode ResetContentSize: %v", err)
+	}
+}
+
+func TestEncoderSrcSizeHintCref(t *testing.T) {
+	src := bytes.Repeat(readTestdata(t, "dickens-32k.raw"), 9)
+	for _, tc := range []struct {
+		level, hint, workers int
+		dict                 bool
+	}{
+		{3, 8000, 0, false},
+		{17, 1 << 20, 0, false},
+		{22, len(src), 2, false},
+		{3, 1 << 16, 2, false},
+		{7, 1 << 20, 0, true},
+	} {
+		sc := streamCase{level: tc.level, chunk: 4096}
+		args := append(sc.crefArgs(len(src)), "-src-size-hint", strconv.Itoa(tc.hint), "-workers", strconv.Itoa(tc.workers))
+		opts := []EOption{WithEncoderZstdLevel(tc.level), WithEncoderCRC(false),
+			WithEncoderSrcSizeHint(int64(tc.hint)), WithEncoderConcurrency(tc.workers), WithConcurrentBlocks(tc.workers > 0)}
+		if tc.dict {
+			d := dictCase{dict: src[:8<<10], raw: true}
+			args = append(args, d.crefArgs(t)...)
+			opts = append(opts, d.option())
+		}
+		want := creftest.Run(t, src, args...)
+		got, err := writerStream(newTestEncoder(t, opts...), sc, src)
+		if err != nil || !bytes.Equal(got, want) {
+			t.Fatalf("%+v: mismatch with C%s, err=%v", tc, firstDiff(got, want), err)
+		}
+	}
+}
+
+func TestEncoderSrcSizeHintDictReset(t *testing.T) {
+	dict := WithEncoderDictRaw(0, readTestdata(t, "dickens-32k.raw"))
+	e := newTestEncoder(t, dict)
+	hint := WithEncoderSrcSizeHint(1 << 20)
+	want := newTestEncoder(t, dict, hint)
+	if err := e.ResetWithOptions(nil, hint); err != nil {
+		t.Fatal(err)
+	}
+	if e.cd.matchState.cParams != want.cd.matchState.cParams {
+		t.Fatal("dictionary parameters did not follow the new size hint")
 	}
 }
 

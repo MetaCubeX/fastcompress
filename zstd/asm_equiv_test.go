@@ -50,6 +50,7 @@ var crefTests = []struct {
 	{"Compress2OverflowCorrectionBtopt", TestCompress2OverflowCorrectionBtopt},
 	{"EncodeAllCref", TestEncodeAllCref},
 	{"EncodeAllOptionsCref", TestEncodeAllOptionsCref},
+	{"EncoderSrcSizeHintCref", TestEncoderSrcSizeHintCref},
 	{"EntropyBlockCref", TestEntropyBlockCref},
 	{"DictCref", TestDictCref},
 	{"DictRowSaltCref", TestDictRowSaltCref},

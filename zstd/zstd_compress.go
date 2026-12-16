@@ -503,10 +503,13 @@ func overrideCParams(cParams *compressionParameters, overrides *compressionParam
 	}
 }
 
-// getCParamsFromCCtxParams. srcSizeHint == 0 means 0.
-// C: zstd_compress.c:ZSTD_getCParamsFromCCtxParams (no srcSizeHint
-// parameter: it keeps its C default, 0).
+// Only substitute the hint during parameter selection. A known size of
+// zero is still a known size, and a hint never becomes a pledged size.
+// C: zstd_compress.c:ZSTD_getCParamsFromCCtxParams
 func getCParamsFromCCtxParams(p *cctxParams, srcSizeHint uint64, dictSize uint64, mode cParamMode) compressionParameters {
+	if srcSizeHint == contentSizeUnknown && p.srcSizeHint != 0 {
+		srcSizeHint = p.srcSizeHint
+	}
 	cParams := getCParamsInternal(p.compressionLevel, srcSizeHint, dictSize, mode)
 	if p.ldmParams.enableLdm == psEnable {
 		cParams.windowLog = ldmDefaultWindowLog

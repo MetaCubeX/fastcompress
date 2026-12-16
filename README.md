@@ -277,12 +277,17 @@ is bounded by `WithDecoderMaxMemory`. CI enforces this:
 - `TrainDict`, `TrainDictCover`, `TrainDictFastCover` and `CoverParams`
   are extensions: C's dictionary trainers (`ZDICT_trainFromBuffer`, COVER
   and fastCover), byte-identical to C v1.5.7, parameters included.
+- `WithEncoderSrcSizeHint(n)` passes an estimated input size in bytes to
+  Zstd's parameter selection (`ZSTD_c_srcSizeHint`). It can reduce the window
+  and match tables for small streams. The estimate can be wrong and is never
+  written into the frame. An exact size from `EncodeAll` or a positive
+  `ResetContentSize` takes precedence. Zero clears the hint.
 - `WithEncoderZstdLevel(n)` is an extension: it runs C compression level
   `n` (1 to 22) directly instead of one of the four `EncoderLevel`s, with
   C's output at that level, including C's long-distance matching, which C
   turns on by itself for levels 16 to 22 with a window of 128 MiB or more
-  (level 22 above 64 MiB or for an unknown size, or levels 16 to 21 with a
-  `WithWindowSize` of 128 MiB or more).
+  (level 22 above 64 MiB or for an unknown size without a hint, or levels
+  16 to 21 with a `WithWindowSize` of 128 MiB or more).
 - `EncoderLevelFromZstd` maps a zstd level to the highest `EncoderLevel`
   whose C level (1, 3, 7, 11) does not exceed it.
 
