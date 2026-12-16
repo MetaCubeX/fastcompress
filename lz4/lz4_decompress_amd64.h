@@ -20,7 +20,7 @@
 	LEAQ -6(R8), R14
 	LEAQ -64(R8), R15
 
-	PCALIGN $32
+	ALIGN(32)
 
 loop:
 	// AX is the token's position here

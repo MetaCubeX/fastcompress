@@ -114,7 +114,7 @@ func newFastCoverCtx(s *trainSamples, d uint32, splitPoint float64, f uint32, ac
 	// Computing frequencies
 	readLength := uint64(max(d, 8))
 	skip := uint64(accelParams.skip)
-	for i := range sp.nbTrain {
+	for i := 0; i < sp.nbTrain; i++ {
 		start := s.offsets[i] // start of current dmer
 		currSampleEnd := s.offsets[i+1]
 		for start+readLength <= currSampleEnd {

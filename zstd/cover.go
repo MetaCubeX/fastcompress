@@ -7,9 +7,7 @@ package zstd
 
 import (
 	"bytes"
-	"cmp"
 	"encoding/binary"
-	"slices"
 	"sort"
 )
 
@@ -177,20 +175,22 @@ func newCoverCtx(s *trainSamples, d uint32, splitPoint float64) (*coverCtx, erro
 			mask = 1<<(8*d) - 1
 		}
 		key := func(i uint32) uint64 { return binary.LittleEndian.Uint64(samples[i:]) & mask }
-		slices.SortFunc(suffix, func(a, b uint32) int {
-			if c := cmp.Compare(key(a), key(b)); c != 0 {
-				return c
+		sort.Slice(suffix, func(i, j int) bool {
+			a, b := suffix[i], suffix[j]
+			if ka, kb := key(a), key(b); ka != kb {
+				return ka < kb
 			}
-			return cmp.Compare(a, b)
+			return a < b
 		})
 		eq = func(a, b uint32) bool { return key(a) == key(b) }
 	} else {
 		dmer := func(i uint32) []byte { return samples[i : uint64(i)+uint64(d)] }
-		slices.SortFunc(suffix, func(a, b uint32) int {
+		sort.Slice(suffix, func(i, j int) bool {
+			a, b := suffix[i], suffix[j]
 			if c := bytes.Compare(dmer(a), dmer(b)); c != 0 {
-				return c
+				return c < 0
 			}
-			return cmp.Compare(a, b)
+			return a < b
 		})
 		eq = func(a, b uint32) bool { return bytes.Equal(dmer(a), dmer(b)) }
 	}

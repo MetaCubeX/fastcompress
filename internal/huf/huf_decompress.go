@@ -17,6 +17,7 @@ import (
 	"math/bits"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // decoderFastTableLog. C: HUF_DECODER_FAST_TABLELOG
@@ -127,7 +128,7 @@ func ReadDTableX1(dt *DTable, src []byte, flags int) (int, error) {
 	{
 		dtd := dt.desc
 		maxTableLog := uint32(dtd.maxTableLog) + 1
-		targetTableLog := min(maxTableLog, decoderFastTableLog)
+		targetTableLog := compat.Min(maxTableLog, decoderFastTableLog)
 		tableLog = rescaleStats(huffWeight[:], rankVal[:], nbSymbols, tableLog, targetTableLog)
 		if tableLog > uint32(dtd.maxTableLog)+1 {
 			return 0, ErrTableLogTooLarge // DTable too small, Huffman tree cannot fit in

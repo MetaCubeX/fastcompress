@@ -3,8 +3,9 @@
 package huf
 
 import (
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // histogram fills count[0..maxSym] in one of the shapes

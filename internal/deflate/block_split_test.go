@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -94,14 +94,14 @@ func splitScript(r *rand.Rand) ([]byte, int) {
 	bulk := huge
 	begin, pos := 0, 0
 	end := pos + r.IntN(400000)
-	for range 20 + r.IntN(60) {
+	for count := 20 + r.IntN(60); count > 0; count-- {
 		if r.IntN(10) == 0 {
 			regime ^= 1
 		}
 		switch k := r.IntN(20); {
 		case k < 12: // a burst of observations, then the parser's check
 			n := 1 + r.IntN(1200)
-			for range n {
+			for i := 0; i < n; i++ {
 				if r.IntN(100) < matchP[regime] {
 					l := uint32(3 + r.IntN(8))
 					if r.IntN(3) == 0 {
@@ -206,7 +206,7 @@ func TestBlockSplitMatchLibdeflate(t *testing.T) {
 		}
 		all, starts = all[:0], starts[:0]
 	}
-	for range n {
+	for i := 0; i < n; i++ {
 		s, q := splitScript(r)
 		starts = append(starts, len(all))
 		all = append(all, s...)
@@ -224,7 +224,7 @@ func TestBlockSplitMatchLibdeflate(t *testing.T) {
 
 func TestObserve(t *testing.T) {
 	var s blockSplitStats
-	for lit := range 256 {
+	for lit := 0; lit < 256; lit++ {
 		s.init()
 		s.observeLiteral(uint8(lit))
 		// top 2 bits -> bits 2..1, low bit -> bit 0
@@ -252,7 +252,7 @@ func TestObserve(t *testing.T) {
 func TestDoEndBlockCheckGolden(t *testing.T) {
 	mk := func(old, nw [numObservationTypes]uint32) blockSplitStats {
 		s := blockSplitStats{newObservations: nw, observations: old}
-		for i := range numObservationTypes {
+		for i := 0; i < numObservationTypes; i++ {
 			s.numObservations += old[i]
 			s.numNewObservations += nw[i]
 		}

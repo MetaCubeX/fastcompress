@@ -8,11 +8,12 @@ package deflate
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"os"
-	"slices"
 	"strconv"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // equivN scales a case count: n/10 with -short, n*FASTCOMPRESS_HUFF_EQUIV
@@ -42,7 +43,7 @@ func genEquivFreqs(r *rand.Rand, n int) []uint32 {
 	case 2: // a small block: a few used symbols, small counts
 		used := 1 + r.IntN(n)
 		top := uint32(1) << r.IntN(12)
-		for range used {
+		for i := 0; i < used; i++ {
 			f[r.IntN(n)] = 1 + r.Uint32N(top)
 		}
 	case 3: // all equal
@@ -71,7 +72,7 @@ func genEquivFreqs(r *rand.Rand, n int) []uint32 {
 				f[i] = 1 + r.Uint32N(64)
 			}
 		}
-		for range r.IntN(4) {
+		for count := r.IntN(4); count > 0; count-- {
 			f[r.IntN(n)] = 1 + r.Uint32N(1000)
 		}
 	default: // ties at the counter boundary (freq around numSyms - 1)
@@ -109,14 +110,14 @@ func checkMakeCodeEquiv(t testing.TB, r *rand.Rand, numSyms, maxLen uint32, freq
 		lensNew[i] = uint8(r.Uint32())
 		cwNew[i] = r.Uint32()
 	}
-	lensRef := slices.Clone(lensNew)
-	cwRef := slices.Clone(cwNew)
+	lensRef := compat.Clone(lensNew)
+	cwRef := compat.Clone(cwNew)
 	deflateMakeHuffmanCode(numSyms, maxLen, freqs, lensNew, cwNew)
 	refMakeHuffmanCode(numSyms, maxLen, freqs, lensRef, cwRef)
-	if !slices.Equal(lensNew, lensRef) {
+	if !compat.Equal(lensNew, lensRef) {
 		t.Fatalf("n %d max %d freqs %v: lens\n new %v\n ref %v", numSyms, maxLen, freqs, lensNew, lensRef)
 	}
-	if !slices.Equal(cwNew, cwRef) {
+	if !compat.Equal(cwNew, cwRef) {
 		t.Fatalf("n %d max %d freqs %v: codewords\n new %v\n ref %v", numSyms, maxLen, freqs, cwNew, cwRef)
 	}
 }
@@ -129,16 +130,16 @@ func TestHuffmanEquivMakeCode(t *testing.T) {
 	r := rand.New(rand.NewPCG(1, 2))
 	n := equivN(t, 20000)
 	for _, al := range equivAlphabets {
-		for range n {
+		for i := 0; i < n; i++ {
 			checkMakeCodeEquiv(t, r, al[0], al[1], genEquivFreqs(r, int(al[0])))
 		}
 	}
-	for range n / 4 {
+	for i := 0; i < n/4; i++ {
 		numSyms := 2 + r.IntN(deflateMaxNumSyms-1)
 		checkMakeCodeEquiv(t, r, uint32(numSyms), maxLitlenCodewordLen, genEquivFreqs(r, numSyms))
 	}
-	for a := range deflateNumPrecodeSyms {
-		for b := range deflateNumPrecodeSyms {
+	for a := 0; a < deflateNumPrecodeSyms; a++ {
+		for b := 0; b < deflateNumPrecodeSyms; b++ {
 			f := make([]uint32, deflateNumPrecodeSyms)
 			f[a] = 1 + uint32(b)
 			f[b] += 3
@@ -162,7 +163,7 @@ func genEquivLens(r *rand.Rand, numLens, size int) []uint8 {
 	}
 	switch r.IntN(6) {
 	case 0: // independent
-		for i := range numLens {
+		for i := 0; i < numLens; i++ {
 			lens[i] = uint8(r.IntN(16))
 		}
 	case 1: // runs of random lengths
@@ -174,7 +175,7 @@ func genEquivLens(r *rand.Rand, numLens, size int) []uint8 {
 			}
 		}
 	case 2: // mostly zero
-		for i := range numLens {
+		for i := 0; i < numLens; i++ {
 			lens[i] = 0
 			if r.IntN(10) == 0 {
 				lens[i] = uint8(1 + r.IntN(15))
@@ -182,12 +183,12 @@ func genEquivLens(r *rand.Rand, numLens, size int) []uint8 {
 		}
 	case 3: // one value
 		v := val()
-		for i := range numLens {
+		for i := 0; i < numLens; i++ {
 			lens[i] = v
 		}
 	case 4: // two values, short runs
 		a, b := val(), val()
-		for i := range numLens {
+		for i := 0; i < numLens; i++ {
 			lens[i] = a
 			if r.IntN(3) == 0 {
 				a, b = b, a
@@ -223,14 +224,14 @@ func checkPrecodeItemsEquiv(t testing.TB, r *rand.Rand, lens []uint8, numLens ui
 	for i := range itemsNew {
 		itemsNew[i] = r.Uint32()
 	}
-	itemsRef := slices.Clone(itemsNew)
-	lensCopy := slices.Clone(lens)
+	itemsRef := compat.Clone(itemsNew)
+	lensCopy := compat.Clone(lens)
 	nNew := deflateComputePrecodeItems(lens, numLens, &freqsNew, itemsNew)
 	nRef := refComputePrecodeItems(lens, numLens, &freqsRef, itemsRef)
 	if !bytes.Equal(lens, lensCopy) {
 		t.Fatalf("lens modified")
 	}
-	if nNew != nRef || freqsNew != freqsRef || !slices.Equal(itemsNew[:nNew], itemsRef[:nRef]) {
+	if nNew != nRef || freqsNew != freqsRef || !compat.Equal(itemsNew[:nNew], itemsRef[:nRef]) {
 		t.Fatalf("numLens %d lens %v:\n new %d %v %v\n ref %d %v %v", numLens, lens[:numLens],
 			nNew, freqsNew, itemsNew[:nNew], nRef, freqsRef, itemsRef[:nRef])
 	}
@@ -245,7 +246,7 @@ func TestHuffmanEquivPrecodeItems(t *testing.T) {
 	r := rand.New(rand.NewPCG(3, 4))
 	n := equivN(t, 100000)
 	const maxLens = deflateNumLitlenSyms + deflateNumOffsetSyms
-	for i := range n {
+	for i := 0; i < n; i++ {
 		numLens := 1 + i%maxLens
 		if i >= 4*maxLens {
 			numLens = 1 + r.IntN(maxLens)
@@ -294,7 +295,7 @@ func checkHeaderEquiv(t testing.TB, r *rand.Rand, cNew, cRef *Compressor, f *def
 	if cNew.codes != cRef.codes || pn.freqs != pr.freqs || pn.codewords != pr.codewords || pn.lens != pr.lens ||
 		pn.numLitlenSyms != pr.numLitlenSyms || pn.numOffsetSyms != pr.numOffsetSyms ||
 		pn.numExplicitLens != pr.numExplicitLens || pn.numItems != pr.numItems ||
-		!slices.Equal(pn.items[:pn.numItems], pr.items[:pr.numItems]) {
+		!compat.Equal(pn.items[:pn.numItems], pr.items[:pr.numItems]) {
 		t.Fatalf("freqs %v: precomputed header differs:\n new %+v\n ref %+v", *f, *pn, *pr)
 	}
 
@@ -330,7 +331,7 @@ func checkHeaderEquiv(t testing.TB, r *rand.Rand, cNew, cRef *Compressor, f *def
 	for i := range garbage {
 		garbage[i] = byte(r.Uint32())
 	}
-	outNew, outRef := slices.Clone(garbage), slices.Clone(garbage)
+	outNew, outRef := compat.Clone(garbage), compat.Clone(garbage)
 	wn, wr := write(cNew, outNew, false), write(cRef, outRef, true)
 	if wn.next != wr.next || wn.bitcount != wr.bitcount || wn.bitbuf != wr.bitbuf ||
 		!bytes.Equal(outNew, outRef) {
@@ -344,7 +345,7 @@ func checkHeaderEquiv(t testing.TB, r *rand.Rand, cNew, cRef *Compressor, f *def
 func TestHuffmanEquivHeader(t *testing.T) {
 	r := rand.New(rand.NewPCG(5, 6))
 	cNew, cRef := mustCompressor(t, 6), mustCompressor(t, 6)
-	for range equivN(t, 20000) {
+	for n := equivN(t, 20000); n > 0; n-- {
 		f := equivPair(r)
 		checkHeaderEquiv(t, r, cNew, cRef, &f)
 	}
@@ -407,7 +408,7 @@ func checkFlushBlockEquiv(t testing.TB, r *rand.Rand, cNew, cRef *Compressor, n 
 	for i := range garbage {
 		garbage[i] = byte(r.Uint32())
 	}
-	outNew, outRef := slices.Clone(garbage), slices.Clone(garbage)
+	outNew, outRef := compat.Clone(garbage), compat.Clone(garbage)
 	wn, wr := flush(cNew, outNew, false), flush(cRef, outRef, true)
 	if wn.next != wr.next || wn.bitcount != wr.bitcount || wn.bitbuf != wr.bitbuf || wn.overflow != wr.overflow ||
 		!bytes.Equal(outNew, outRef) {
@@ -424,7 +425,7 @@ func TestHuffmanEquivFlushBlock(t *testing.T) {
 	r := rand.New(rand.NewPCG(7, 8))
 	cNew, cRef := mustCompressor(t, 6), mustCompressor(t, 6)
 	n := equivN(t, 4000)
-	for i := range n {
+	for i := 0; i < n; i++ {
 		size := 1 + r.IntN([]int{64, 512, 4096}[r.IntN(3)])
 		if i%200 == 199 {
 			size = 1 + r.IntN(maxBlockLength)

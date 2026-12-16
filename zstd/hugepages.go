@@ -1,9 +1,6 @@
 package zstd
 
-import (
-	"runtime"
-	"unsafe"
-)
+import "unsafe"
 
 // Huge-page backing for a context's large match tables (WithHugePages).
 // Speed only: the tables hold the same values wherever they live.
@@ -55,7 +52,7 @@ func newHugeTables(c *cctx) *hugeTables {
 		return nil
 	}
 	h := &hugeTables{}
-	runtime.AddCleanup(c, (*hugeTables).free, h)
+	registerHugeCleanup(c, h)
 	return h
 }
 

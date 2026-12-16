@@ -6,13 +6,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -109,7 +109,7 @@ func stripDictID(t testing.TB, frame []byte) ([]byte, uint32) {
 	for i := n - 1; i >= 0; i-- {
 		id = id<<8 | uint32(frame[pos+i])
 	}
-	out := slices.Concat(frame[:4], []byte{fhd &^ 3}, frame[5:pos], frame[pos+n:])
+	out := compat.Concat(frame[:4], []byte{fhd &^ 3}, frame[5:pos], frame[pos+n:])
 	return out, id
 }
 
@@ -220,12 +220,15 @@ func (r *dictRuns) require(t *testing.T, keys ...string) {
 // (random chunks), with unknown size (always attached) and, with
 // ResetContentSize, `-pledged-size` (copied above the cutoff).
 func TestDictCref(t *testing.T) {
+	creftest.Bin(t) // The parent checks coverage across all the C comparisons.
 	names, inputs := dictInputs(t)
 	var runs dictRuns
 	runs.install(t)
 	for _, d := range testDicts(t) {
+		d := d
 		dargs := d.crefArgs(t)
 		for _, lv := range encoderLevels {
+			lv := lv
 			t.Run(d.name+"/L"+strconv.Itoa(lv.c), func(t *testing.T) {
 				t.Parallel()
 				e := newTestEncoder(t, WithEncoderLevel(lv.l), d.option())
@@ -302,6 +305,7 @@ func TestDictCref(t *testing.T) {
 // the dictionary and input reach window log 17). -short runs levels 13 to
 // 22 in steps of 3.
 func TestDictCCtxLevels(t *testing.T) {
+	creftest.Bin(t) // Check before registering the coverage assertions in Cleanup.
 	names, inputs := dictInputs(t)
 	var keep []string
 	for _, n := range names {
@@ -312,12 +316,14 @@ func TestDictCCtxLevels(t *testing.T) {
 	var runs dictRuns
 	runs.install(t)
 	for _, d := range testDicts(t) {
+		d := d
 		dargs := d.crefArgs(t)
 		dct := dctFullDict
 		if d.raw {
 			dct = dctRawContent
 		}
 		for level := 2; level <= 22; level++ {
+			level := level
 			if testing.Short() && level > 13 && (level-13)%3 != 0 {
 				continue
 			}
@@ -384,7 +390,7 @@ func TestDictOptionErrors(t *testing.T) {
 		"short":                     WithEncoderDict(dict[:7]),
 		"no magic":                  WithEncoderDict(readTestdata(t, "dickens-32k.raw")),
 		"truncated":                 WithEncoderDict(dict[:40]),
-		"corrupt huf":               WithEncoderDict(slices.Concat(dict[:8], []byte{0xFF, 0xFF}, dict[10:])),
+		"corrupt huf":               WithEncoderDict(compat.Concat(dict[:8], []byte{0xFF, 0xFF}, dict[10:])),
 		"zero repcode":              WithEncoderDict(zeroRep(dict)),
 		"raw empty":                 WithEncoderDictRaw(1, nil),
 		"rep beyond loaded content": WithEncoderDict(bigRepDict(t, 17<<20, maxDictContentLoaded+1)),
@@ -403,7 +409,7 @@ func zeroRep(dict []byte) []byte {
 	if err != nil {
 		panic(err)
 	}
-	b := slices.Clone(dict)
+	b := compat.Clone(dict)
 	binary.LittleEndian.PutUint32(b[eSize-12:], 0)
 	return b
 }
@@ -515,6 +521,7 @@ func TestDictEncodeAllConcurrent(t *testing.T) {
 			}
 			var wg sync.WaitGroup
 			for g := 0; g < 4; g++ {
+				g := g
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
@@ -544,10 +551,10 @@ func bigRepDict(t testing.TB, contentSize, rep0 int) []byte {
 	}
 	dict := make([]byte, eSize+contentSize)
 	copy(dict, d[:eSize])
-	for j := range contentSize {
+	for j := 0; j < contentSize; j++ {
 		dict[eSize+j] = byte(j*7 + j>>9)
 	}
-	for i := range 3 {
+	for i := 0; i < 3; i++ {
 		binary.LittleEndian.PutUint32(dict[eSize-12+4*i:], uint32(rep0-i))
 	}
 	return dict

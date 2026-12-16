@@ -3,10 +3,10 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -132,7 +132,7 @@ func TestBtMatchLoopAsmEquiv(t *testing.T) {
 	if testing.Short() {
 		rounds = 15
 	}
-	for k := range rounds {
+	for k := 0; k < rounds; k++ {
 		var n int
 		switch k := r.IntN(10); {
 		case k < 5:
@@ -204,7 +204,7 @@ func TestBtMatchLoopAsmEquiv(t *testing.T) {
 				continue
 			}
 			d := 1 + sr.IntN(min(len(b), matchfinderWindowSize))
-			for range 3 + sr.IntN(30) {
+			for n := 3 + sr.IntN(30); n > 0; n-- {
 				b = append(b, b[len(b)-d])
 			}
 		}
@@ -239,7 +239,7 @@ func TestBtMatchLoopAsmLimits(t *testing.T) {
 		return []int{10, 11, 12}
 	}
 	for _, period := range []int{1, 2, 3} {
-		for k := range deflateMaxMatchLen {
+		for k := 0; k < deflateMaxMatchLen; k++ {
 			b := make([]byte, 1100+k)
 			pattern(b, period)
 			for _, level := range levels(k) {
@@ -250,9 +250,9 @@ func TestBtMatchLoopAsmLimits(t *testing.T) {
 	// The window side: a k-byte random prefix, then zeros up to 70 KiB (two
 	// slides, at 32768 and 65536).
 	r := rand.New(rand.NewPCG(163, 1))
-	for k := range deflateMaxMatchLen {
+	for k := 0; k < deflateMaxMatchLen; k++ {
 		b := make([]byte, maxIn)
-		for i := range k {
+		for i := 0; i < k; i++ {
 			b[i] = byte(r.Uint32()) | 1
 		}
 		for _, level := range levels(k) {

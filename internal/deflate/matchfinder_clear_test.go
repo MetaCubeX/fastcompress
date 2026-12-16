@@ -3,8 +3,9 @@ package deflate
 import (
 	"bytes"
 	"fmt"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // sparseClearSizes are input sizes around every threshold the sparse reset
@@ -47,7 +48,7 @@ func jsonLikeInput(seed uint64, n int) []byte {
 func sparseClearInputs() [][]byte {
 	r := rand.New(rand.NewPCG(7, 11))
 	var ins [][]byte
-	for rep := range 3 {
+	for rep := 0; rep < 3; rep++ {
 		sizes := append([]int(nil), sparseClearSizes...)
 		r.Shuffle(len(sizes), func(i, j int) { sizes[i], sizes[j] = sizes[j], sizes[i] })
 		for i, n := range sizes {
@@ -207,7 +208,7 @@ func TestSparseClearSmallInputMix(t *testing.T) {
 		final bool
 	}
 	var steps []step
-	for i := range 160 {
+	for i := 0; i < 160; i++ {
 		n := 1 + r.IntN(70000)
 		if i%2 == 0 {
 			n = 1 + r.IntN(5000) // more inputs the sparse reset applies to
@@ -300,34 +301,40 @@ func TestSparseClearSmallInputMix(t *testing.T) {
 func BenchmarkSparseClear(b *testing.B) {
 	ht, hc, bt := new(htMatchfinder), new(hcMatchfinder), new(btMatchfinder)
 	b.Run("ht/init", func(b *testing.B) {
-		for b.Loop() {
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
 			ht.init()
 		}
 	})
 	b.Run("hc/init", func(b *testing.B) {
-		for b.Loop() {
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
 			hc.init()
 		}
 	})
 	b.Run("bt/init", func(b *testing.B) {
-		for b.Loop() {
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
 			bt.init()
 		}
 	})
 	for _, n := range []int{1 << 10, 4 << 10, 8 << 10, 12 << 10, 16 << 10, 24 << 10, 32<<10 - 1} {
 		in := jsonLikeInput(1, n)
 		b.Run(fmt.Sprintf("ht/sparse/%d", n), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
 				ht.clearBuckets(in, htMatchfinderHashOrder)
 			}
 		})
 		b.Run(fmt.Sprintf("hc/sparse/%d", n), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
 				hc.clearBuckets(in, hcMatchfinderHash3Order, hcMatchfinderHash4Order)
 			}
 		})
 		b.Run(fmt.Sprintf("bt/sparse/%d", n), func(b *testing.B) {
-			for b.Loop() {
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
 				bt.clearBuckets(in)
 			}
 		})

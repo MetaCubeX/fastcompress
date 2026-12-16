@@ -71,7 +71,7 @@ var reflectPairs = map[string][2]any{
 	"NewWriterLevel": {stdgzip.NewWriterLevel, pkg.NewWriterLevel},
 	"ErrChecksum":    {&stdgzip.ErrChecksum, &pkg.ErrChecksum},
 	"ErrHeader":      {&stdgzip.ErrHeader, &pkg.ErrHeader},
-	"Header":         {reflect.TypeFor[stdgzip.Header](), reflect.TypeFor[pkg.Header]()},
-	"Reader":         {reflect.TypeFor[stdgzip.Reader](), reflect.TypeFor[pkg.Reader]()},
-	"Writer":         {reflect.TypeFor[stdgzip.Writer](), reflect.TypeFor[pkg.Writer]()},
+	"Header":         {reflect.TypeOf((*stdgzip.Header)(nil)).Elem(), reflect.TypeOf((*pkg.Header)(nil)).Elem()},
+	"Reader":         {reflect.TypeOf((*stdgzip.Reader)(nil)).Elem(), reflect.TypeOf((*pkg.Reader)(nil)).Elem()},
+	"Writer":         {reflect.TypeOf((*stdgzip.Writer)(nil)).Elem(), reflect.TypeOf((*pkg.Writer)(nil)).Elem()},
 }

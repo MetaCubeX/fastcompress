@@ -23,7 +23,7 @@ func countStripesGeneric(ws *[4 * 256]uint32, src []byte) {
 		cached := binary.LittleEndian.Uint32(src)
 		ip = 4
 		for ip < n-15 {
-			for range 4 {
+			for i := 0; i < 4; i++ {
 				c := cached
 				cached = binary.LittleEndian.Uint32(src[ip:])
 				ip += 4

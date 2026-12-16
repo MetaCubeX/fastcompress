@@ -6,12 +6,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // asyncTestData returns n bytes alternating compressible text and random
@@ -24,12 +25,12 @@ func asyncTestData(n int, seed uint64) []byte {
 		k := 1 + r.IntN(50000)
 		switch r.IntN(4) {
 		case 0: // random
-			for range k {
+			for i := 0; i < k; i++ {
 				b = append(b, byte(r.Uint32()))
 			}
 		case 1: // a run
 			c := byte(r.Uint32())
-			for range k {
+			for i := 0; i < k; i++ {
 				b = append(b, c)
 			}
 		default: // text
@@ -512,11 +513,12 @@ func BenchmarkStreamAsync(b *testing.B) {
 				var sum [32]byte
 				b.SetBytes(int64(len(src)))
 				b.ReportAllocs()
-				for b.Loop() {
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
 					e.Reset(io.Discard)
 					for p := src; len(p) > 0; {
 						n := min(len(p), chunk)
-						for range 4 {
+						for i := 0; i < 4; i++ {
 							sum = sha256.Sum256(p[:n])
 						}
 						asyncSink ^= sum[0]
@@ -559,7 +561,8 @@ func BenchmarkStreamAsyncCopy(b *testing.B) {
 				rd := bytes.NewReader(nil)
 				b.SetBytes(int64(len(src)))
 				b.ReportAllocs()
-				for b.Loop() {
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
 					rd.Reset(src)
 					e.Reset(io.Discard)
 					if _, err := io.Copy(e, struct{ io.Reader }{rd}); err != nil {

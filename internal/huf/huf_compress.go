@@ -12,6 +12,7 @@ import (
 	"errors"
 	"math/bits"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
 )
@@ -187,7 +188,7 @@ func countWeights(count *[256]uint32, maxSymbol *uint32, w []byte) uint32 {
 	*maxSymbol = maxSymbolValue
 	var largest uint32
 	for _, c := range count[:maxSymbolValue+1] {
-		largest = max(largest, c)
+		largest = compat.Max(largest, c)
 	}
 	return largest
 }
@@ -693,7 +694,7 @@ func Compress4XUsingCTable(dst, src []byte, ct CTable, flags int) int {
 
 	ip := 0
 	for i := 0; i < 4; i++ {
-		seg := src[ip:min(ip+segmentSize, len(src))]
+		seg := src[ip:compat.Min(ip+segmentSize, len(src))]
 		cSize := Compress1XUsingCTable(dst[op:], seg, ct, flags)
 		if cSize == 0 || cSize > 65535 {
 			return 0

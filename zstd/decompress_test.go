@@ -7,15 +7,15 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -59,6 +59,7 @@ func checkSentinel(t *testing.T, what string, err, want error) {
 // dictionary if it has one, and compares with Want, or with C's error.
 func TestDecompressCref(t *testing.T) {
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
@@ -118,6 +119,7 @@ func TestDecompressOurFrames(t *testing.T) {
 		cfgs = append(cfgs, c)
 	}
 	for _, c := range cfgs {
+		c := c
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 			e := newTestEncoder(t, c.opts...)
@@ -138,7 +140,7 @@ func TestDecompressOurFrames(t *testing.T) {
 			// Several frames (and padding) in one input, decoded after a
 			// prefix that must stay untouched.
 			prefix := []byte("prefix")
-			got, err := d.decompressMultiFrame(slices.Clone(prefix), all, nil)
+			got, err := d.decompressMultiFrame(compat.Clone(prefix), all, nil)
 			if err != nil || !bytes.Equal(got, append(prefix, allWant...)) {
 				t.Errorf("concatenated: err %v, output equal %v", err, bytes.Equal(got, append(prefix, allWant...)))
 			}
@@ -204,11 +206,11 @@ func TestDecompressErrorsIs(t *testing.T) {
 	}{
 		{"memory limit, FCS known", frame, 599, ErrDecoderSizeExceeded},
 		{"memory limit, FCS unknown", malEncodeNoFCS(t, text), 599, ErrDecoderSizeExceeded},
-		{"memory limit, second frame", append(slices.Clone(frame), frame...), 1000, ErrDecoderSizeExceeded},
-		{"garbage after a frame", append(slices.Clone(frame), "garbage!"...), 0, ErrMagicMismatch},
-		{"1 garbage byte after a frame", append(slices.Clone(frame), 0x27), 0, ErrMagicMismatch},
-		{"magic prefix after a frame", append(slices.Clone(frame), 0x28, 0xB5), 0, io.ErrUnexpectedEOF},
-		{"skippable prefix after a frame", append(slices.Clone(frame), 0x5F, 0x2A, 0x4D, 0x18), 0, io.ErrUnexpectedEOF},
+		{"memory limit, second frame", append(compat.Clone(frame), frame...), 1000, ErrDecoderSizeExceeded},
+		{"garbage after a frame", append(compat.Clone(frame), "garbage!"...), 0, ErrMagicMismatch},
+		{"1 garbage byte after a frame", append(compat.Clone(frame), 0x27), 0, ErrMagicMismatch},
+		{"magic prefix after a frame", append(compat.Clone(frame), 0x28, 0xB5), 0, io.ErrUnexpectedEOF},
+		{"skippable prefix after a frame", append(compat.Clone(frame), 0x5F, 0x2A, 0x4D, 0x18), 0, io.ErrUnexpectedEOF},
 		{"checksum cut", frame[:len(frame)-2], 0, io.ErrUnexpectedEOF},
 		{"1 garbage byte after a skippable frame", append(skippable(), 0x27), 0, ErrMagicMismatch},
 		{"magic prefix after a skippable frame", append(skippable(), 0x28, 0xB5), 0, io.ErrUnexpectedEOF},
@@ -220,7 +222,7 @@ func TestDecompressErrorsIs(t *testing.T) {
 			}
 			got, err := d.decompressMultiFrame(nil, c.in, nil)
 			checkSentinel(t, c.name, err, c.want)
-			if !bytes.HasPrefix(text, got) && !bytes.HasPrefix(append(slices.Clone(text), text...), got) {
+			if !bytes.HasPrefix(text, got) && !bytes.HasPrefix(append(compat.Clone(text), text...), got) {
 				t.Errorf("output on error is not a prefix of the content")
 			}
 		})
@@ -283,7 +285,7 @@ func malEncodeNoFCS(t testing.TB, src []byte) []byte {
 func TestDecompressParams(t *testing.T) {
 	text := malText(600)
 	frame := malEncode(t, text, true)
-	bad := slices.Clone(frame)
+	bad := compat.Clone(frame)
 	bad[len(bad)-1] ^= 1
 	d := newDCtx()
 	if _, err := d.decompressMultiFrame(nil, bad, nil); err != ErrCRCMismatch {
@@ -446,7 +448,7 @@ func TestDecompressEmptyBlocks(t *testing.T) {
 					hdr = binary.LittleEndian.AppendUint64(hdr, v)
 				}
 				in := hdr
-				for i := range n {
+				for i := 0; i < n; i++ {
 					if typ == "raw" {
 						in = append(in, malBlockHeader(btRaw, 0, i == n-1)...)
 					} else {
@@ -461,7 +463,7 @@ func TestDecompressEmptyBlocks(t *testing.T) {
 				}
 				// The least of three runs: other goroutines only add.
 				alloc := uint64(math.MaxUint64)
-				for range 3 {
+				for i := 0; i < 3; i++ {
 					var ms0, ms1 runtime.MemStats
 					runtime.ReadMemStats(&ms0)
 					got, err := dctxDecode(in)
@@ -514,7 +516,7 @@ func TestDecompressGrow(t *testing.T) {
 	}
 	small := malEncode(t, in[:1000], false)
 	prefix := growInput(1 << 20)[:1<<20-7]
-	slices.Reverse(prefix)
+	compat.Reverse(prefix)
 	for _, c := range []struct {
 		name   string
 		prefix []byte
@@ -529,20 +531,20 @@ func TestDecompressGrow(t *testing.T) {
 		{"untrusted FCS", nil, withFCS, in, 2.3},
 		// Plus the appends of frames that outgrew their reservation
 		// (3.95 measured; without doubling 7.9).
-		{"multi-frame", []byte("prefix"), slices.Concat(small, noFCS, withFCS),
-			slices.Concat([]byte("prefix"), in[:1000], in, in), 5},
+		{"multi-frame", []byte("prefix"), compat.Concat(small, noFCS, withFCS),
+			compat.Concat([]byte("prefix"), in[:1000], in, in), 5},
 		// Output already in dst: the frame decodes after it (in dst's
 		// spare capacity when there is room, then in its own grown
 		// buffer, appended); the prefix and the frame's history survive.
 		// Plus the append of the frame (2.90 and 3.01 measured).
-		{"dst prefix", prefix, noFCS, slices.Concat(prefix, in), 4},
-		{"dst prefix, spare capacity", slices.Grow(slices.Clone(prefix), 3<<20), withFCS,
-			slices.Concat(prefix, in), 4},
+		{"dst prefix", prefix, noFCS, compat.Concat(prefix, in), 4},
+		{"dst prefix, spare capacity", compat.Grow(compat.Clone(prefix), 3<<20), withFCS,
+			compat.Concat(prefix, in), 4},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			alloc := uint64(math.MaxUint64)
-			saved := slices.Clone(c.prefix[:cap(c.prefix)])
-			for range 2 {
+			saved := compat.Clone(c.prefix[:cap(c.prefix)])
+			for i := 0; i < 2; i++ {
 				var ms0, ms1 runtime.MemStats
 				runtime.ReadMemStats(&ms0)
 				got, err := newDCtx().decompressMultiFrame(c.prefix, c.src, nil)
@@ -591,7 +593,7 @@ func TestDecompressGrowBlockOverflow(t *testing.T) {
 		}
 	}
 	const nbSeq = 100
-	for range nbSeq {
+	for i := 0; i < nbSeq; i++ {
 		put(0xFFFF, 16) // ML
 		put(0, 2)       // OF
 	}
@@ -599,7 +601,7 @@ func TestDecompressGrowBlockOverflow(t *testing.T) {
 	put(0, 7) // flush the partial byte
 	body := append([]byte{0x00, nbSeq, 0x54, 0, 2, 52}, bits...)
 	frame = append(frame, malCBlock(body, false).bytes()...)
-	for i := range 200 {
+	for i := 0; i < 200; i++ {
 		frame = append(frame, malBlockHeader(btRaw, 0, i == 199)...)
 	}
 
@@ -672,7 +674,7 @@ func truncCheck(t *testing.T, parts, wants [][]byte, dd *ddict) {
 	for i, p := range parts {
 		pos += len(p)
 		want = append(want, wants[i]...)
-		complete[pos] = slices.Clone(want)
+		complete[pos] = compat.Clone(want)
 	}
 	near := func(n int) bool {
 		if !testing.Short() || len(data) <= 4<<10 || n%61 == 0 || n < 2<<10 || n > len(data)-2<<10 {
@@ -751,7 +753,7 @@ func TestTruncationsCorpus(t *testing.T) {
 				cuts[pos-1], cuts[pos], cuts[pos+1] = true, true, true
 			}
 			r := rand.New(rand.NewPCG(uint64(len(f.Data)), 9))
-			for range 8 {
+			for i := 0; i < 8; i++ {
 				cuts[1+r.IntN(len(f.Data))] = true
 			}
 			for c := range cuts {
@@ -797,7 +799,7 @@ func mutate(r *rand.Rand, seeds [][]byte) []byte {
 		}
 		return r.IntN(len(b))
 	}
-	b := slices.Clone(seeds[r.IntN(len(seeds))])
+	b := compat.Clone(seeds[r.IntN(len(seeds))])
 	switch r.IntN(4) {
 	case 0:
 		p := pos(b)
@@ -884,7 +886,8 @@ func TestDecodeDifferentialMutations(t *testing.T) {
 		stats[k]++
 		mu.Unlock()
 	}
-	for w := range workers {
+	for w := 0; w < workers; w++ {
+		w := w
 		t.Run(fmt.Sprint(w), func(t *testing.T) {
 			t.Parallel()
 			for i := w; i < n; i += workers {
@@ -981,7 +984,7 @@ func FuzzDecompressDCtx(f *testing.F) {
 	d.maxMemory = 1 << 26
 	f.Fuzz(func(t *testing.T, data []byte) {
 		prefix := []byte("prefix")
-		got, err := d.decompressMultiFrame(slices.Clone(prefix), data, nil)
+		got, err := d.decompressMultiFrame(compat.Clone(prefix), data, nil)
 		if !bytes.HasPrefix(got, prefix) {
 			t.Fatal("prefix modified")
 		}

@@ -4,10 +4,10 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 )
 
@@ -38,7 +38,7 @@ func testHcAsmLazyEquiv(t *testing.T) {
 	src := make([]byte, 0, 1<<18)
 	for len(src) < 1<<18 {
 		if r.IntN(16) == 0 { // incompressible: lazy skipping
-			for range 2048 + r.IntN(4096) {
+			for n := 2048 + r.IntN(4096); n > 0; n-- {
 				src = append(src, byte(r.Uint32()))
 			}
 		}
@@ -52,7 +52,7 @@ func testHcAsmLazyEquiv(t *testing.T) {
 	saved := useHcAsm
 	defer func() { useHcAsm = saved }()
 	for _, mls := range []uint32{4, 5, 6} {
-		for depth := range 3 {
+		for depth := 0; depth < 3; depth++ {
 			for _, dict := range []bool{false, true} {
 				const baseIdx = 5
 				start := 0 // the window's first position in src
@@ -95,7 +95,7 @@ func testHcAsmLazyEquiv(t *testing.T) {
 					litGo := compressBlockLazyGeneric(msGo, &ssGo, &repGo, blk, uint32(pos)+baseIdx, searchHashChain, depth)
 					useHcAsm = true
 					litAsm := compressBlockLazyGeneric(msAsm, &ssAsm, &repAsm, blk, uint32(pos)+baseIdx, searchHashChain, depth)
-					if litGo != litAsm || repGo != repAsm || !slices.Equal(ssGo.sequences, ssAsm.sequences) ||
+					if litGo != litAsm || repGo != repAsm || !compat.Equal(ssGo.sequences, ssAsm.sequences) ||
 						!bytes.Equal(ssGo.literals, ssAsm.literals) || ssGo.longLengthType != ssAsm.longLengthType ||
 						ssGo.longLengthPos != ssAsm.longLengthPos || msGo.lazySkipping != msAsm.lazySkipping {
 						t.Fatalf("mls %d depth %d dict %v %+v block [%d, %d): asm differs from Go (%d vs %d sequences)",
@@ -103,7 +103,7 @@ func testHcAsmLazyEquiv(t *testing.T) {
 					}
 					pos += n
 				}
-				if !slices.Equal(msAsm.hashTable, msGo.hashTable) || !slices.Equal(msAsm.chainTable, msGo.chainTable) ||
+				if !compat.Equal(msAsm.hashTable, msGo.hashTable) || !compat.Equal(msAsm.chainTable, msGo.chainTable) ||
 					msAsm.nextToUpdate != msGo.nextToUpdate {
 					t.Fatalf("mls %d depth %d dict %v: the tables differ from Go's", mls, depth, dict)
 				}

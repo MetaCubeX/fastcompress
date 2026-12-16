@@ -366,7 +366,7 @@ func analyzeEntropy(dst []byte, level int, samples [][]byte, dict []byte, reps [
 	if debug != nil {
 		// writeStats
 		debugf(debug, "Offset Code Frequencies : \n")
-		for u := range offcodeMax + 1 {
+		for u := uint32(0); u < offcodeMax+1; u++ {
 			debugf(debug, "%2d :%7d \n", u, st.offcodeCount[u])
 		}
 	}
@@ -480,7 +480,7 @@ func finalizeDictionaryCap(content []byte, samples [][]byte, level int, dictID u
 	}
 	// The final dictionary content must be at least as large as the
 	// largest repcode.
-	minContentSize := uint64(max(reps[0], reps[1], reps[2]))
+	minContentSize := uint64(max(max(reps[0], reps[1]), reps[2]))
 
 	// check conditions
 	if capacity < uint64(len(content)) || capacity < zdictDictSizeMin {

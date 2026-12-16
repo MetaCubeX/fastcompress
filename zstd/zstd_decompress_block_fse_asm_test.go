@@ -5,13 +5,13 @@ package zstd
 import (
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"runtime"
 	"strings"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"

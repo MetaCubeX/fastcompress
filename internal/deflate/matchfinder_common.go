@@ -140,7 +140,7 @@ func lzExtend(in []byte, strptr, matchptr int, startLen, maxLen uint32) uint32 {
 	end := int(maxLen)
 
 	if end-n >= 4*wordBytes {
-		for range 4 {
+		for i := 0; i < 4; i++ {
 			if v := loadLE64(in, matchptr+n) ^ loadLE64(in, strptr+n); v != 0 {
 				return uint32(n + bits.TrailingZeros64(v)>>3) // C: word_differs
 			}

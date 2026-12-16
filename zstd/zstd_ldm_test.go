@@ -2,12 +2,12 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"strconv"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -46,7 +46,7 @@ func ldmInput(n int) []byte {
 		case 1:
 			out = append(out, make([]byte, seg/4)...)
 		case 3:
-			for range seg / 7 {
+			for i := 0; i < seg/7; i++ {
 				out = append(out, byte(r.Uint32()))
 			}
 		}
@@ -332,7 +332,7 @@ func TestLDMCompressUsingCDictCref(t *testing.T) {
 	}
 	base := ldmInput(65 << 20)
 	for _, d := range testDicts(t)[1:3] {
-		src := slices.Clone(base)
+		src := compat.Clone(base)
 		for p := 0; p+len(d.dict) <= len(src); p += 9 << 20 {
 			copy(src[p:], d.dict)
 		}

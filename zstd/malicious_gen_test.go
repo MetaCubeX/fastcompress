@@ -287,7 +287,7 @@ func malPutLitSizes(body []byte, l malLits, regen, comp int) {
 		v = v<<8 | uint64(body[i])
 	}
 	v = v&0xF | uint64(regen)<<4 | uint64(comp)<<(4+l.sizeBits)
-	for i := range l.hdrSize {
+	for i := 0; i < l.hdrSize; i++ {
 		body[i] = byte(v >> (8 * i))
 	}
 }
@@ -985,6 +985,7 @@ func TestTruncationsCRef(t *testing.T) {
 		}
 	}
 	for _, f := range frames {
+		f := f
 		t.Run(f.name, func(t *testing.T) {
 			t.Parallel()
 			data := bytes.Join(f.parts, nil)

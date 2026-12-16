@@ -5,16 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"runtime"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -155,7 +155,7 @@ func checkSameStream(t testing.TB, what string, singleSegment, dicts, limited bo
 // Decoder of concurrency 1 with opts, output limited to limit.
 func noShortcutRef(t testing.TB, data []byte, opts []DOption, limit int) func() ([]byte, error, bool) {
 	return func() ([]byte, error, bool) {
-		d, err := NewReader(nil, append(slices.Clone(opts), WithDecoderConcurrency(1))...)
+		d, err := NewReader(nil, append(compat.Clone(opts), WithDecoderConcurrency(1))...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -178,7 +178,7 @@ func equivStream(t testing.TB, data []byte, opts []DOption) map[string]int {
 	defer func() { <-equivSem }()
 	dicts := len(opts) > 0
 	newDecoder := func(n int) *Decoder {
-		d, err := NewReader(nil, append(slices.Clone(opts), WithDecoderConcurrency(n))...)
+		d, err := NewReader(nil, append(compat.Clone(opts), WithDecoderConcurrency(n))...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -234,6 +234,7 @@ func TestStreamConcurrencyEquiv(t *testing.T) {
 
 	t.Run("corpus", func(t *testing.T) {
 		for _, name := range creftest.FrameNames(t) {
+			name := name
 			t.Run(name, func(t *testing.T) {
 				t.Parallel()
 				f := creftest.LoadFrame(t, name)
@@ -247,6 +248,7 @@ func TestStreamConcurrencyEquiv(t *testing.T) {
 	})
 	t.Run("malicious", func(t *testing.T) {
 		for _, c := range maliciousCases(t) {
+			c := c
 			t.Run(c.name, func(t *testing.T) {
 				t.Parallel()
 				var opts []DOption
@@ -263,6 +265,7 @@ func TestStreamConcurrencyEquiv(t *testing.T) {
 	})
 	t.Run("multiframe", func(t *testing.T) {
 		for _, m := range multiFrameStreams(t, 1) {
+			m := m
 			t.Run(m.name, func(t *testing.T) {
 				t.Parallel()
 				if ex := equivStream(t, m.data, m.opts); len(ex) > 0 {
@@ -280,7 +283,8 @@ func TestStreamConcurrencyEquiv(t *testing.T) {
 		}
 		const n = 400
 		workers := runtime.GOMAXPROCS(0)
-		for w := range workers {
+		for w := 0; w < workers; w++ {
+			w := w
 			t.Run(fmt.Sprint(w), func(t *testing.T) {
 				t.Parallel()
 				for i := w; i < n; i += workers {
@@ -298,7 +302,8 @@ func TestStreamConcurrencyEquiv(t *testing.T) {
 		seeds := decodeSeeds(t)
 		const n = 2000
 		workers := runtime.GOMAXPROCS(0)
-		for w := range workers {
+		for w := 0; w < workers; w++ {
+			w := w
 			t.Run(fmt.Sprint(w), func(t *testing.T) {
 				t.Parallel()
 				for i := w; i < n; i += workers {
@@ -349,7 +354,7 @@ func multiFrameStreams(t testing.TB, div int) []multiFrame {
 	var ms []multiFrame
 	add := func(name string, f func(i int, src []byte) []byte, opts []DOption) {
 		m := multiFrame{name: name, opts: opts}
-		for i := range 6 {
+		for i := 0; i < 6; i++ {
 			src := part(i)
 			m.data = f(i, src)
 			m.want = append(m.want, src...)
@@ -398,7 +403,7 @@ func multiFrameStreams(t testing.TB, div int) []multiFrame {
 func TestStreamMultiFrame(t *testing.T) {
 	for _, m := range multiFrameStreams(t, 1) {
 		for _, n := range []int{1, 2, 4} {
-			d := newTestDecoder(t, append(slices.Clone(m.opts), WithDecoderConcurrency(n))...)
+			d := newTestDecoder(t, append(compat.Clone(m.opts), WithDecoderConcurrency(n))...)
 			got, err := readAll(t, d, wholeReader(m.data), fixedSize(4096), 0)
 			if err != nil || !bytes.Equal(got, m.want) {
 				t.Fatalf("%s n=%d read: %d bytes (want %d), %v", m.name, n, len(got), len(m.want), err)
@@ -614,7 +619,7 @@ func TestStreamResetSameReader(t *testing.T) {
 	// The new generation reads the rest of r (the old Read's bytes were
 	// dropped, so it fails to decode); it must not race with the old one.
 	p := make([]byte, 4096)
-	for range 10 {
+	for i := 0; i < 10; i++ {
 		if _, err := d.Read(p); err != nil {
 			break
 		}
@@ -688,7 +693,7 @@ func (r *goexitReader) Read(p []byte) (int, error) {
 	if r.pos >= r.at {
 		runtime.Goexit()
 	}
-	n := copy(p[:min(len(p), r.step, r.at-r.pos)], r.b[r.pos:])
+	n := copy(p[:min(min(len(p), r.step), r.at-r.pos)], r.b[r.pos:])
 	r.pos += n
 	return n, nil
 }
@@ -735,7 +740,7 @@ func (r *panicReader) Read(p []byte) (int, error) {
 	if r.pos >= r.at {
 		panic(fmt.Sprintf("reader panic at %d", r.at))
 	}
-	n := copy(p[:min(len(p), r.step, r.at-r.pos)], r.b[r.pos:])
+	n := copy(p[:min(min(len(p), r.step), r.at-r.pos)], r.b[r.pos:])
 	r.pos += n
 	if n == 0 {
 		return 0, io.EOF
@@ -838,7 +843,7 @@ func TestStreamDictColdState(t *testing.T) {
 	seed := []byte("(\xb5/\xfd\xa000\x04\x00T\x00\x00%00\x01\x000001\x020")
 	raw := readTestdata(t, "dickens-32k.raw")
 	first := craftBlock(t, []byte("hello, world"), nil)
-	in := append(slices.Clone(seed[:9]), malCBlock(first, false).bytes()...)
+	in := append(compat.Clone(seed[:9]), malCBlock(first, false).bytes()...)
 	in = append(in, seed[9:]...)
 	var results []string
 	for _, n := range []int{1, 4} {
@@ -923,7 +928,7 @@ func TestStreamS3Checks(t *testing.T) {
 		malCBlock(craftBlock(t, bytes.Repeat([]byte("x"), 20), []malSeq{{ll: 1, ml: 3, off: 500}}), true),
 	}}.bytes()
 	seqs := []seqDef{{offBase: 3, litLength: 1}}
-	for range blockSizeMax / 3 {
+	for i := 0; i < blockSizeMax/3; i++ {
 		seqs = append(seqs, seqDef{offBase: 4})
 	}
 	reps := malFrame{hdr: malFHdr{winDesc: malWindow1M}.bytes(), blocks: []malBlock{
@@ -1018,7 +1023,7 @@ func waitGoroutines(t *testing.T, what string, base int) {
 func TestStreamNoGoroutineLeak(t *testing.T) {
 	const n = 4
 	frame, _ := mtTestStream(t, 2<<20, 1<<20)
-	bad := slices.Clone(frame)
+	bad := compat.Clone(frame)
 	bad[len(bad)/2] ^= 0x55
 	base := runtime.NumGoroutine()
 	for _, reads := range []int{0, 1, n + 3} {
@@ -1029,7 +1034,7 @@ func TestStreamNoGoroutineLeak(t *testing.T) {
 				t.Fatal(err)
 			}
 			p := make([]byte, 1)
-			for i := range reads {
+			for i := 0; i < reads; i++ {
 				if _, err := d.Read(p); err != nil {
 					t.Fatalf("%s: read %d: %v", what, i, err)
 				}
@@ -1153,7 +1158,7 @@ func manySeqsFrame(t testing.TB, nb int) []byte {
 	seqs[0].ll = 1
 	body := craftBlock(t, []byte("a"), seqs)
 	f := malFrame{hdr: malFHdr{winDesc: malWindow1M}.bytes()}
-	for i := range nb {
+	for i := 0; i < nb; i++ {
 		f.blocks = append(f.blocks, malCBlock(body, i == nb-1))
 	}
 	return f.bytes()
@@ -1186,7 +1191,7 @@ func TestStreamMemoryBoundHostile(t *testing.T) {
 		got := 0
 		for got < 64<<20 {
 			m, err := d.Read(p)
-			if i == 0 && bytes.ContainsFunc(p[:m], func(r rune) bool { return r != 'a' }) {
+			if i == 0 && bytes.IndexFunc(p[:m], func(r rune) bool { return r != 'a' }) >= 0 {
 				t.Fatal("many-sequences frame: output differs")
 			}
 			got += m
@@ -1217,8 +1222,10 @@ func TestStreamConcurrent32(t *testing.T) {
 	}
 	inputs := [][]byte{manySeqsFrame(t, 32), rleBombFrame(2048)}
 	var wg sync.WaitGroup
-	for range 4 {
-		wg.Go(func() {
+	for i := 0; i < 4; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			d, err := NewReader(nil, WithDecoderConcurrency(64), WithDecoderMaxWindow(1<<20))
 			if err != nil {
 				t.Error(err)
@@ -1234,7 +1241,7 @@ func TestStreamConcurrent32(t *testing.T) {
 					t.Error(err)
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 }
@@ -1289,7 +1296,7 @@ func BenchmarkDecoderRead(b *testing.B) {
 			b.SetBytes(int64(len(in)))
 			b.ReportAllocs()
 			b.ResetTimer()
-			for range b.N {
+			for i := 0; i < b.N; i++ {
 				if err := d.Reset(bytes.NewReader(frame)); err != nil {
 					b.Fatal(err)
 				}

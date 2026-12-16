@@ -1,8 +1,10 @@
 package huf
 
 import (
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestRescaleStats compares rescaleStats with C's loop, one symbol at a
@@ -16,14 +18,14 @@ func TestRescaleStats(t *testing.T) {
 		nbSymbols := uint32(rng.IntN(SymbolValueMax + 2))
 		tableLog := uint32(1 + rng.IntN(TableLogMax))
 		target := uint32(1 + rng.IntN(TableLogMax))
-		for i := range nbSymbols {
+		for i := uint32(0); i < nbSymbols; i++ {
 			// weights are 0..tableLog, many of them 0
-			weight[i] = byte(max(0, rng.IntN(2*int(tableLog)+1)-int(tableLog)))
+			weight[i] = byte(compat.Max(0, rng.IntN(2*int(tableLog)+1)-int(tableLog)))
 		}
 		for i := nbSymbols; i < uint32(len(weight)); i++ {
 			weight[i] = byte(rng.IntN(16))
 		}
-		for i := range tableLog + 1 {
+		for i := uint32(0); i < tableLog+1; i++ {
 			rank[i] = rng.Uint32()
 		}
 
@@ -33,7 +35,7 @@ func TestRescaleStats(t *testing.T) {
 		}
 		if tableLog < target {
 			scale := target - tableLog
-			for s := range nbSymbols {
+			for s := uint32(0); s < nbSymbols; s++ {
 				if want[s] != 0 {
 					want[s] += byte(scale)
 				}

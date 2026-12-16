@@ -8,11 +8,11 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -23,7 +23,7 @@ func trainXMLSamples(t testing.TB) [][]byte {
 	t.Helper()
 	b, err := os.ReadFile(filepath.Join("..", "bench", "corpus", "silesia", "xml"))
 	if err != nil || len(b) < 1000<<10 {
-		b = slices.Concat(buildDictSamples(t)...)
+		b = compat.Concat(buildDictSamples(t)...)
 	}
 	var out [][]byte
 	for i := 0; i+1024 <= len(b) && len(out) < 1000; i += 1024 {
@@ -206,7 +206,7 @@ func TestTrainDictCoverDefaults(t *testing.T) {
 func TestTrainDictLargeSamples(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "bench", "corpus", "silesia", "xml"))
 	if err != nil {
-		b = slices.Concat(buildDictSamples(t)...)
+		b = compat.Concat(buildDictSamples(t)...)
 	}
 	var samples [][]byte
 	for i := 0; i+160<<10 <= len(b) && len(samples) < 8; i += 160 << 10 {
@@ -303,7 +303,7 @@ func trainDegenerate(t testing.TB) []struct {
 	}
 	// 7 training samples smaller than a dmer in total, then large test
 	// samples (C reads out of bounds or divides by zero here).
-	smallTrain := append(slices.Repeat([][]byte{{1}}, 7), gen[:3]...)
+	smallTrain := append(compat.Repeat([][]byte{{1}}, 7), gen[:3]...)
 	return []struct {
 		name    string
 		samples [][]byte
@@ -430,7 +430,7 @@ func TestTrainDictSplitterLevels(t *testing.T) {
 	gen := buildDictSamples(t)
 	var samples [][]byte
 	for i := 0; i+34 <= len(gen); i += 34 {
-		samples = append(samples, slices.Concat(gen[i:i+34]...))
+		samples = append(samples, compat.Concat(gen[i:i+34]...))
 	}
 	levels := []int{16, 18, 19}
 	if testing.Short() {
@@ -459,14 +459,14 @@ func TestTrainDictNegativeSize(t *testing.T) {
 // matching as not ported). F and K stay small: large ones take gigabytes.
 func FuzzTrainDict(f *testing.F) {
 	gen := buildDictSamples(f)
-	f.Add(uint8(0), uint8(0), uint16(4096), slices.Concat(gen[:20]...), []byte{64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64})
+	f.Add(uint8(0), uint8(0), uint16(4096), compat.Concat(gen[:20]...), []byte{64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 64})
 	f.Add(uint8(1), uint8(5), uint16(300), bytes.Repeat([]byte{'x'}, 5000), []byte{5, 5, 5, 5, 5, 5, 5, 5})
 	f.Add(uint8(2), uint8(0), uint16(1024), []byte{}, []byte{0, 0, 0, 0, 0, 0})
 	f.Add(uint8(3), uint8(9), uint16(2000), []byte("abcdefghijklmnop"), []byte{0, 0, 0, 0, 0, 0, 0, 1})
-	f.Add(uint8(4), uint8(24), uint16(256), slices.Concat(gen[:3]...), []byte{1, 1, 1, 1, 1, 1, 1})
-	f.Add(uint8(5), uint8(3), uint16(9000), slices.Concat(gen[:6]...), []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	f.Add(uint8(4), uint8(24), uint16(256), compat.Concat(gen[:3]...), []byte{1, 1, 1, 1, 1, 1, 1})
+	f.Add(uint8(5), uint8(3), uint16(9000), compat.Concat(gen[:6]...), []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
 	f.Add(uint8(6), uint8(6), uint16(255), []byte{}, []byte{})
-	f.Add(uint8(7), uint8(7), uint16(65535), slices.Concat(gen[:40]...), []byte{})
+	f.Add(uint8(7), uint8(7), uint16(65535), compat.Concat(gen[:40]...), []byte{})
 	f.Fuzz(func(t *testing.T, mode, sel uint8, maxDict uint16, blob, cuts []byte) {
 		if len(blob) > 256<<10 || len(cuts) > 2048 {
 			return

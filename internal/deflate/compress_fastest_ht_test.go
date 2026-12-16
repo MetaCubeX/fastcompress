@@ -3,8 +3,9 @@ package deflate
 import (
 	"bytes"
 	"fmt"
-	"slices"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // The matchfinder code written out in deflateCompressFastest against the
@@ -65,7 +66,7 @@ func checkFastestHt(t *testing.T, c *Compressor, ref *htMatchfinder, history, sr
 	if n == 0 {
 		t.Fatalf("hist %d, src %d: compress failed", len(history), len(src))
 	}
-	in := append(slices.Clone(history), src...)
+	in := append(compat.Clone(history), src...)
 	base, nextHash := htReferenceParse(ref, in, len(history), nice)
 	pf := c.pf
 	if pf.endInCurBase != base || pf.endNextHash != nextHash || pf.htMf.hashTab != ref.hashTab {
@@ -86,7 +87,7 @@ func fastestHtInputs() (small, large [][]byte) {
 	// entry checked after a miss on the first, and the bestLen-3 test.
 	var coll []byte
 	words := collidingWords(3)
-	for i := range 120 {
+	for i := 0; i < 120; i++ {
 		coll = append(coll, words[i%3]...)
 		coll = append(coll, words[(i*7)%3][:1+i%4]...)
 	}

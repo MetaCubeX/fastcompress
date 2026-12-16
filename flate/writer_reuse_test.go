@@ -5,10 +5,10 @@ import (
 	stdflate "compress/flate"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // A Writer reused through Reset (with and without a dictionary, with
@@ -29,11 +29,11 @@ func TestWriterReuseMatchesFresh(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for stream := range 4 {
+				for stream := 0; stream < 4; stream++ {
 					// Pieces of a stream: sizes rotated per stream, a flush after
 					// all but every third.
 					var pieces [][]byte
-					for k := range 6 {
+					for k := 0; k < 6; k++ {
 						n := sizes[(stream*5+k*3+di)%len(sizes)]
 						if level >= 10 && n > 20000 {
 							n /= 4 // keep the slowest levels' run time down

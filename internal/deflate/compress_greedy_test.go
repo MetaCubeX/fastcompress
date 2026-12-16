@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
@@ -42,7 +42,7 @@ func TestChooseMinMatchLenGolden(t *testing.T) {
 		t.Errorf("512 bytes of 6 literals: %d", got)
 	}
 	wide := append(bytes.Clone(six[:4096]), make([]byte, 0, 256)...)
-	for i := range 256 {
+	for i := 0; i < 256; i++ {
 		wide = append(wide, byte(i))
 	}
 	if got := calculateMinMatchLen(wide, 300); got != 8 {
@@ -104,7 +104,7 @@ func TestMinMatchLenMatchLibdeflate(t *testing.T) {
 	var in []byte
 	var want []uint32
 	u32 := func(v uint32) { in = binary.LittleEndian.AppendUint32(in, v) }
-	for i := range 3 * n {
+	for i := 0; i < 3*n; i++ {
 		d := depth()
 		switch i % 3 {
 		case 0:
@@ -138,14 +138,14 @@ func TestMinMatchLenMatchLibdeflate(t *testing.T) {
 			for j := 0; j < total && j < 4000; j++ {
 				f.litlen[r.IntN(k)] += uint32(1 + r.IntN(max(1, total/1000)))
 			}
-			for range 300 {
+			for i := 0; i < 300; i++ {
 				if r.IntN(4) == 0 {
 					f.litlen[r.IntN(deflateNumLiterals)] = uint32(r.IntN(8)) // around the cutoff
 				}
 			}
 			in = append(in, 'r')
 			u32(d)
-			for j := range deflateNumLiterals {
+			for j := 0; j < deflateNumLiterals; j++ {
 				u32(f.litlen[j])
 			}
 			want = append(want, recalculateMinMatchLen(&f, d))
@@ -183,7 +183,7 @@ func TestNewCompressorGreedyState(t *testing.T) {
 // the block and window limits.
 func greedyInputs(nRand int) []deflatetest.Case {
 	cases := deflatetest.Cases(true)
-	for i := range nRand {
+	for i := 0; i < nRand; i++ {
 		n := []int{40, 44, 48, 52, 512, 4096, 5000, 32769, 65536, 300000, 305000}[i%11] + i*997
 		cases = append(cases, deflatetest.Case{Name: fmt.Sprintf("structured/%d", i), Data: structuredInput(uint64(i)+700, n)})
 	}
@@ -259,7 +259,7 @@ func TestCompressGreedyBlockEnds(t *testing.T) {
 		case 0:
 			shift = append(shift, bytes.Repeat([]byte("the quick brown fox "), 1000)...)
 		case 1:
-			for range 20000 {
+			for i := 0; i < 20000; i++ {
 				shift = append(shift, byte(r.Uint32()))
 			}
 		default:
@@ -267,13 +267,13 @@ func TestCompressGreedyBlockEnds(t *testing.T) {
 		}
 	}
 	dense := make([]byte, 0, 300000)
-	for range 4096 {
+	for i := 0; i < 4096; i++ {
 		dense = append(dense, byte(r.Uint32()))
 	}
 	for len(dense) < 300000 {
 		dense = append(dense, byte(r.Uint32()))
 		d := 4 + r.IntN(4092)
-		for range 3 {
+		for i := 0; i < 3; i++ {
 			dense = append(dense, dense[len(dense)-d])
 		}
 	}
@@ -362,7 +362,7 @@ func TestCompressGreedyReuse(t *testing.T) {
 	}
 	for _, level := range []int{2, 3, 4} {
 		reused := mustCompressor(t, level)
-		for round := range 2 {
+		for round := 0; round < 2; round++ {
 			for i, in := range inputs {
 				want := compressAt(t, mustCompressor(t, level), in)
 				if got := compressAt(t, reused, in); !bytes.Equal(got, want) {

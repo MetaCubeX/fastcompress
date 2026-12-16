@@ -3,8 +3,9 @@ package lz4
 import (
 	"bytes"
 	"io"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 func randText(seed uint64, n int) []byte {

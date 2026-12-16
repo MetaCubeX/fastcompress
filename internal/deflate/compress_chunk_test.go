@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"fmt"
 	"math"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
 
@@ -190,7 +190,7 @@ func TestCompressChunkRoundTrip(t *testing.T) {
 		c := newChunkCompressor(t, l)
 		var reqs []ldReq
 		var wants [][]byte
-		for s := range seeds {
+		for s := 0; s < seeds; s++ {
 			r := rand.New(rand.NewPCG(uint64(l+100), uint64(s)))
 			n := r.IntN(size)
 			if s == 0 {
@@ -365,7 +365,7 @@ func TestCompressChunkDeterministic(t *testing.T) {
 	if raceEnabled {
 		maxPart = 30000
 	}
-	for range 6 {
+	for i := 0; i < 6; i++ {
 		parts = append(parts, chunkData(r, 20000+r.IntN(maxPart)))
 	}
 	// Parts whose statistics change mid-chunk, so the near-optimal parser

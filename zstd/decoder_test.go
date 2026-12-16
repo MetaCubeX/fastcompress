@@ -7,18 +7,18 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
 )
@@ -137,12 +137,13 @@ func fixedSize(n int) func() int { return func() int { return n } }
 // exactly enough.
 func TestDecodeAllCref(t *testing.T) {
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
 			d := newTestDecoder(t, frameDictOpts(f)...)
 			prefix := []byte("prefix")
-			got, err := d.DecodeAll(f.Data, slices.Clone(prefix))
+			got, err := d.DecodeAll(f.Data, compat.Clone(prefix))
 			checkCorpusResult(t, "no capacity", f, got, err, prefix)
 			dst := append(make([]byte, 0, len(prefix)+len(f.Want)), prefix...)
 			got, err = d.DecodeAll(f.Data, dst)
@@ -162,6 +163,7 @@ func TestDecodeAllCref(t *testing.T) {
 // read sizes, and from a bytes.Buffer (WithDecodeBuffersBelow's path).
 func TestDecoderReadCref(t *testing.T) {
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
@@ -186,6 +188,7 @@ func TestDecoderReadCref(t *testing.T) {
 // input, 7-byte input chunks and from a bytes.Buffer.
 func TestDecoderWriteToCref(t *testing.T) {
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
@@ -214,7 +217,7 @@ func TestDecodeAllConcurrent(t *testing.T) {
 		if f.RawDict || f.CErr != "" || len(f.Want) > 8<<20 {
 			continue
 		}
-		if f.Dict != nil && !slices.ContainsFunc(dicts, func(b []byte) bool { return bytes.Equal(b, f.Dict) }) {
+		if f.Dict != nil && !compat.ContainsFunc(dicts, func(b []byte) bool { return bytes.Equal(b, f.Dict) }) {
 			dicts = append(dicts, f.Dict)
 		}
 		frames = append(frames, f)
@@ -233,8 +236,11 @@ func TestDecodeAllConcurrent(t *testing.T) {
 		t.Fatalf("%d contexts, want 4", cap(d.dctxs))
 	}
 	var wg sync.WaitGroup
-	for g := range 16 {
-		wg.Go(func() {
+	for g := 0; g < 16; g++ {
+		g := g
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for i := range frames {
 				f := frames[(i+g*7)%len(frames)]
 				got, err := d.DecodeAll(f.Data, nil)
@@ -243,9 +249,11 @@ func TestDecodeAllConcurrent(t *testing.T) {
 					return
 				}
 			}
-		})
+		}()
 	}
-	wg.Go(func() {
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
 		for _, f := range frames[:min(len(frames), 50)] {
 			if err := d.Reset(wholeReader(f.Data)); err != nil {
 				t.Error(err)
@@ -257,7 +265,7 @@ func TestDecodeAllConcurrent(t *testing.T) {
 				return
 			}
 		}
-	})
+	}()
 	wg.Wait()
 }
 
@@ -266,7 +274,7 @@ func TestDecodeAllConcurrent(t *testing.T) {
 func emptyBlocksFrame(fcs uint64, nb int) []byte {
 	b := []byte{0x28, 0xB5, 0x2F, 0xFD, 0xC0, malWindow1M}
 	b = binary.LittleEndian.AppendUint64(b, fcs)
-	for i := range nb {
+	for i := 0; i < nb; i++ {
 		b = append(b, malBlockHeader(btRaw, 0, i == nb-1)...)
 	}
 	return b
@@ -300,9 +308,9 @@ func TestDecodeAllAllocBound(t *testing.T) {
 		want  error
 		bound uint64
 	}{
-		{"fcs-2^60", slices.Concat(fcs60, malBlockHeader(btCompressed, 100000, true), body), nil, io.ErrUnexpectedEOF, 64 << 10},
+		{"fcs-2^60", compat.Concat(fcs60, malBlockHeader(btCompressed, 100000, true), body), nil, io.ErrUnexpectedEOF, 64 << 10},
 		{"window-2^41", []byte{0x28, 0xB5, 0x2F, 0xFD, 0x00, 31 << 3, 0, 0, 0}, nil, ErrWindowSizeExceeded, 64 << 10},
-		{"skippable-4GiB", slices.Concat([]byte{0x50, 0x2A, 0x4D, 0x18, 0xF7, 0xFF, 0xFF, 0xFF}, body), nil, io.ErrUnexpectedEOF, 64 << 10},
+		{"skippable-4GiB", compat.Concat([]byte{0x50, 0x2A, 0x4D, 0x18, 0xF7, 0xFF, 0xFF, 0xFF}, body), nil, io.ErrUnexpectedEOF, 64 << 10},
 		{"trusted-fcs", trusted, nil, ErrFrameSizeMismatch, 64*uint64(len(trusted)) + 64<<10},
 		{"fcs-1GiB+1", big, nil, bigWant, bigBound},
 		{"fcs-1GiB+1-restic", big, []DOption{WithDecoderMaxMemory(16 << 30)}, bigWant, bigBound},
@@ -314,7 +322,7 @@ func TestDecodeAllAllocBound(t *testing.T) {
 				t.Fatal(err)
 			}
 			alloc := uint64(math.MaxUint64)
-			for range 2 {
+			for i := 0; i < 2; i++ {
 				var m0, m1 runtime.MemStats
 				runtime.GC()
 				runtime.ReadMemStats(&m0)
@@ -353,7 +361,7 @@ func TestDecodeAllAllocBound32(t *testing.T) {
 // output.
 func rleBombFrame(nb int) []byte {
 	b := []byte{0x28, 0xB5, 0x2F, 0xFD, 0x00, malWindow1M}
-	for i := range nb {
+	for i := 0; i < nb; i++ {
 		b = append(b, malBlockHeader(btRLE, blockSizeMax, i == nb-1)...)
 		b = append(b, 'x')
 	}
@@ -402,13 +410,15 @@ func TestDecodeAllConcurrent32(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			d := newTestDecoder(t)
 			var wg sync.WaitGroup
-			for range c.n {
-				wg.Go(func() {
+			for i := 0; i < c.n; i++ {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
 					out, err := d.DecodeAll(c.in, nil)
 					if err != c.ok && !errors.Is(err, ErrDecoderSizeExceeded) {
 						t.Errorf("%d bytes, %v", len(out), err)
 					}
-				})
+				}()
 			}
 			wg.Wait()
 			if l := d.budget.left.Load(); l != maxMemoryCap {
@@ -453,15 +463,17 @@ func TestDecodeAllBudget(t *testing.T) {
 	}
 	// Two calls of 3 MiB each: one gets the memory, or both in turn.
 	var wg sync.WaitGroup
-	for range 4 {
-		wg.Go(func() {
-			for range 5 {
+	for i := 0; i < 4; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := 0; i < 5; i++ {
 				got, err := d.DecodeAll(withFCS, nil)
 				if err != nil && !errors.Is(err, ErrDecoderSizeExceeded) || err == nil && !bytes.Equal(got, text) {
 					t.Errorf("%d bytes, %v", len(got), err)
 				}
 			}
-		})
+		}()
 	}
 	wg.Wait()
 	if l := d.budget.left.Load(); l != 4<<20 {
@@ -531,7 +543,7 @@ func TestDecodeAllPresized(t *testing.T) {
 		}
 		var m0, m1 runtime.MemStats
 		runtime.ReadMemStats(&m0)
-		for range 10 {
+		for i := 0; i < 10; i++ {
 			d.DecodeAll(frame, dst)
 		}
 		runtime.ReadMemStats(&m1)
@@ -710,8 +722,10 @@ func TestDecodeAllClose(t *testing.T) {
 		t.Fatal(err)
 	}
 	var wg sync.WaitGroup
-	for range 8 {
-		wg.Go(func() {
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
 			for {
 				got, err := d.DecodeAll(frame, nil)
 				if err == ErrDecoderClosed {
@@ -722,7 +736,7 @@ func TestDecodeAllClose(t *testing.T) {
 					return
 				}
 			}
-		})
+		}()
 	}
 	time.Sleep(10 * time.Millisecond)
 	d.Close()
@@ -732,7 +746,7 @@ func TestDecodeAllClose(t *testing.T) {
 		t.Fatal(err)
 	}
 	d2.Close()
-	for range cap(d2.dctxs) {
+	for i := 0; i < cap(d2.dctxs); i++ {
 		if dc := <-d2.dctxs; dc != nil {
 			t.Fatal("Close kept an idle context")
 		}
@@ -899,7 +913,7 @@ func TestDecoderOptions(t *testing.T) {
 	})
 
 	t.Run("IgnoreChecksum", func(t *testing.T) {
-		bad := slices.Clone(frame)
+		bad := compat.Clone(frame)
 		bad[len(bad)-1] ^= 1
 		d := newTestDecoder(t)
 		if _, err := d.DecodeAll(bad, nil); !errors.Is(err, ErrCRCMismatch) {
@@ -1231,7 +1245,7 @@ func TestErrorsIs(t *testing.T) {
 		want error
 	}{
 		{"ErrMagicMismatch", []byte{0x27, 0xB5, 0x2F, 0xFD, 0x00, 0x00, 0x01, 0x00, 0x00}, ErrMagicMismatch},
-		{"ErrMagicMismatch/after-frame", slices.Concat(frame, []byte("garbage")), ErrMagicMismatch},
+		{"ErrMagicMismatch/after-frame", compat.Concat(frame, []byte("garbage")), ErrMagicMismatch},
 		{"ErrWindowSizeExceeded", malCaseNamed(t, "fh-window-log30"), ErrWindowSizeExceeded},
 		{"ErrWindowSizeTooSmall", malCaseNamed(t, "match-offset-history-plus1"), ErrWindowSizeTooSmall},
 		{"ErrReservedBlockType", malCaseNamed(t, "blk-type3"), ErrReservedBlockType},
@@ -1592,7 +1606,7 @@ func TestStreamBeyondWindowCheck(t *testing.T) {
 		if p += 3 + size; p > len(seed) {
 			break
 		}
-		f := append(slices.Clip(seed[:p]), 1, 0, 0)
+		f := append(compat.Clip(seed[:p]), 1, 0, 0)
 		if _, err := d.DecodeAll(f, nil); err == nil {
 			end, frame = p, f
 		}
@@ -1609,7 +1623,7 @@ func TestStreamBeyondWindowCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	summed := binary.LittleEndian.AppendUint32(slices.Clone(frame), uint32(xxhash.Sum64(out, 0)))
+	summed := binary.LittleEndian.AppendUint32(compat.Clone(frame), uint32(xxhash.Sum64(out, 0)))
 	summed[4] |= 4
 	// A raw block of 3000 bytes, of which 1500 arrive.
 	cut := append([]byte{3000 << 3 & 0xff, 3000 >> 5, 0}, make([]byte, 1500)...)
@@ -1618,12 +1632,12 @@ func TestStreamBeyondWindowCheck(t *testing.T) {
 		data []byte
 		err  error // DecodeAll's
 	}{
-		{"cut magic", slices.Concat(frame, []byte{0x28}), io.ErrUnexpectedEOF},
-		{"single segment last", slices.Concat(frame, small), nil},
-		{"cut raw block", slices.Concat(seed[:end], cut), io.ErrUnexpectedEOF},
-		{"cut raw block, second frame", slices.Concat(frame, seed[:6], cut), io.ErrUnexpectedEOF},
-		{"checksum, second frame", slices.Concat(summed, small), nil},
-		{"checksum, cut magic", slices.Concat(summed, []byte{0x28}), io.ErrUnexpectedEOF},
+		{"cut magic", compat.Concat(frame, []byte{0x28}), io.ErrUnexpectedEOF},
+		{"single segment last", compat.Concat(frame, small), nil},
+		{"cut raw block", compat.Concat(seed[:end], cut), io.ErrUnexpectedEOF},
+		{"cut raw block, second frame", compat.Concat(frame, seed[:6], cut), io.ErrUnexpectedEOF},
+		{"checksum, second frame", compat.Concat(summed, small), nil},
+		{"checksum, cut magic", compat.Concat(summed, []byte{0x28}), io.ErrUnexpectedEOF},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			want, derr := d.DecodeAll(c.data, nil)
@@ -1643,7 +1657,7 @@ func TestStreamBeyondWindowCheck(t *testing.T) {
 				wrong = append(wrong, len(got)-1)
 			}
 			for _, i := range wrong {
-				bad := slices.Clone(got)
+				bad := compat.Clone(got)
 				bad[i] ^= 1
 				if readsBeyondWindow(t, c.data, cargs, bad, serr, want, derr) {
 					t.Fatalf("wrong byte %d excused", i)

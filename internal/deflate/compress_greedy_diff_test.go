@@ -2,9 +2,9 @@ package deflate
 
 import (
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -68,11 +68,12 @@ func TestCompressGreedyRandomMatchLibdeflate(t *testing.T) {
 		count = 40
 	}
 	for _, level := range greedyLevels {
+		level := level
 		t.Run(fmt.Sprintf("level%d", level), func(t *testing.T) {
 			parallelGroup(t)
 			r := rand.New(rand.NewPCG(2026, uint64(level)))
 			var in []l1Input
-			for i := range count {
+			for i := 0; i < count; i++ {
 				n := r.IntN(400001)
 				if i%8 == 0 {
 					n = r.IntN(2000)

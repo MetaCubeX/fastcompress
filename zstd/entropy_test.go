@@ -176,6 +176,7 @@ func TestEntropyBlockCref(t *testing.T) {
 	}
 	sort.Strings(names)
 	for _, level := range []int{1, 3, 7, 11} {
+		level := level
 		for _, name := range names {
 			src := inputs[name]
 			// The real strategy for this level and size. C:
@@ -346,7 +347,7 @@ func blockModes(b []byte) []string {
 }
 
 func firstDiff(a, b []byte) string {
-	for i := range min(len(a), len(b)) {
+	for i, n := 0, min(len(a), len(b)); i < n; i++ {
 		if a[i] != b[i] {
 			return " first difference at byte " + strconv.Itoa(i)
 		}

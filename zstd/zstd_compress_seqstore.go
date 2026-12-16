@@ -8,16 +8,16 @@ const (
 
 	minMatch = 3 // C: MINMATCH
 
-	litHufLog     = 11 // C: LitHufLog
-	maxML         = 52 // C: MaxML
-	maxLL         = 35 // C: MaxLL
-	defaultMaxOff = 28 // C: DefaultMaxOff
-	maxOff        = 31 // C: MaxOff
-	maxSeq        = max(maxLL, maxML)
-	mlFSELog      = 9 // C: MLFSELog
-	llFSELog      = 9 // C: LLFSELog
-	offFSELog     = 8 // C: OffFSELog
-	maxFSELog     = max(mlFSELog, llFSELog, offFSELog)
+	litHufLog     = 11       // C: LitHufLog
+	maxML         = 52       // C: MaxML
+	maxLL         = 35       // C: MaxLL
+	defaultMaxOff = 28       // C: DefaultMaxOff
+	maxOff        = 31       // C: MaxOff
+	maxSeq        = maxML    // max(maxLL, maxML)
+	mlFSELog      = 9        // C: MLFSELog
+	llFSELog      = 9        // C: LLFSELog
+	offFSELog     = 8        // C: OffFSELog
+	maxFSELog     = mlFSELog // max(mlFSELog, llFSELog, offFSELog)
 
 	longNbSeq = 0x7F00 // C: LONGNBSEQ
 

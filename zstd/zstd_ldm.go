@@ -286,7 +286,7 @@ func ldmFillHashTable(ls *ldmState, ip, iend int, params *ldmParams) {
 		numSplits := 0
 		hashed := ldmGearFeed(&hashState, b[ip:iend], splits, &numSplits)
 
-		for n := range numSplits {
+		for n := 0; n < numSplits; n++ {
 			if ip+splits[n] >= istart+minMatchLength {
 				split := ip + splits[n] - minMatchLength
 				xxh := xxhash.Sum64(b[split:split+minMatchLength], 0)
@@ -361,7 +361,7 @@ func ldmGenerateSequencesInternal(ls *ldmState, rs *rawSeqStore, params *ldmPara
 		numSplits := 0
 		hashed := ldmGearFeed(&hashState, b[ip:ilimit], splits, &numSplits)
 
-		for n := range numSplits {
+		for n := 0; n < numSplits; n++ {
 			split := ip + splits[n] - minMatchLength
 			xxh := xxhash.Sum64(b[split:split+minMatchLength], 0)
 			hash := uint32(xxh) & (uint32(1)<<hBits - 1)

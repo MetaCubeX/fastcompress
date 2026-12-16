@@ -1,6 +1,6 @@
 module github.com/vahid-sohrabloo/fastcompress/fcgzhttp
 
-go 1.25
+go 1.20
 
 require github.com/vahid-sohrabloo/fastcompress v0.2.10
 

@@ -44,7 +44,7 @@ func TestLDCacheMatchesFresh(t *testing.T) {
 	check := func(name string, in []byte, args ...string) {
 		t.Helper()
 		fresh := run(t, bin, in, args...)
-		for pass := range 2 {
+		for pass := 0; pass < 2; pass++ {
 			if got := LDRun(t, in, args...); !bytes.Equal(got, fresh) {
 				t.Fatalf("%s %v pass %d: cached LDRun gave %d bytes, fresh ldref %d", name, args, pass, len(got), len(fresh))
 			}

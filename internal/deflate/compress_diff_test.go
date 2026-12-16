@@ -83,7 +83,7 @@ func TestCompressPassthroughMatchLibdeflate(t *testing.T) {
 func TestCompressBoundMatchLibdeflate(t *testing.T) {
 	creftest.LDBin(t)
 	var sizes []uint64
-	for n := range uint64(20001) {
+	for n := uint64(0); n < uint64(20001); n++ {
 		sizes = append(sizes, n)
 	}
 	for k := uint64(1); k < 1000; k++ {

@@ -3,6 +3,8 @@ package fse
 import (
 	"bytes"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // FuzzReadNCount feeds arbitrary headers to ReadNCount, and arbitrary FSE
@@ -31,7 +33,7 @@ func FuzzReadNCount(f *testing.F) {
 		m := uint(maxSV)
 		tableLog, size, err := ReadNCount(norm[:], &m, hb)
 		if err == nil {
-			if size > max(len(hb), 0) {
+			if size > compat.Max(len(hb), 0) {
 				t.Fatalf("header size %d > input %d", size, len(hb))
 			}
 			if m > uint(maxSV) {

@@ -2,8 +2,9 @@ package deflate
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 func TestLzHashGolden(t *testing.T) {
@@ -98,7 +99,7 @@ func TestLzExtend(t *testing.T) {
 	for i := range src {
 		src[i] = byte(r.Uint32())
 	}
-	for trial := range 4000 {
+	for trial := 0; trial < 4000; trial++ {
 		in := bytes.Clone(src)
 		d := 1 + r.IntN(300)
 		s := d + r.IntN(20)

@@ -4,13 +4,13 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
-	"math/rand/v2"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -194,7 +194,8 @@ func sortedInputs(t *testing.T) ([]string, map[string][]byte) {
 // multi-block ones that C pre-splits (inputs over 128 KiB).
 func TestCompress2Cref(t *testing.T) {
 	names, inputs := sortedInputs(t)
-	for _, c := range slices.Concat(level1Cases(), rowCases(), hcCases(), btCases(), optCases()) {
+	for _, c := range compat.Concat(level1Cases(), rowCases(), hcCases(), btCases(), optCases()) {
+		c := c
 		for _, name := range names {
 			src := inputs[name]
 			t.Run(c.String()+"/"+name, func(t *testing.T) {
@@ -236,7 +237,7 @@ func TestCompress2Cref(t *testing.T) {
 // statistics must all behave as in C.
 func TestCompress2Reuse(t *testing.T) {
 	names, inputs := sortedInputs(t)
-	cases, rc := level1Cases(), slices.Concat(rowCases(), hcCases(), btCases(), optCases())
+	cases, rc := level1Cases(), compat.Concat(rowCases(), hcCases(), btCases(), optCases())
 	var steps []seqStep
 	for i, name := range names {
 		src := inputs[name]
@@ -430,11 +431,11 @@ func TestCompress2ReuseSmallFrames(t *testing.T) {
 	pat := []byte{0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xf0, 0xe2, 0xb4}
 	rng := rand.New(rand.NewPCG(7, 11))
 	var steps []seqStep
-	for i := range 8 {
+	for i := 0; i < 8; i++ {
 		var src []byte
 		for len(src) < 20000+i*3001 {
 			src = append(src, pat[:4+rng.IntN(7)]...)
-			for range rng.IntN(4) {
+			for n := rng.IntN(4); n > 0; n-- {
 				src = append(src, byte(rng.Uint32()))
 			}
 		}
@@ -468,7 +469,7 @@ func TestCompress2ReuseLargeFrames(t *testing.T) {
 		for len(b) < n {
 			b = append(b, words[rng.IntN(len(words))]...)
 			b = append(b, ' ')
-			for range rng.IntN(4) {
+			for n := rng.IntN(4); n > 0; n-- {
 				b = append(b, byte(rng.Uint32()))
 			}
 		}
@@ -483,7 +484,7 @@ func TestCompress2ReuseLargeFrames(t *testing.T) {
 		return b
 	}
 	var steps []seqStep
-	for i := range 4 {
+	for i := 0; i < 4; i++ {
 		var src []byte
 		src = append(src, text(640<<10)...)
 		src = append(src, same(1, 128<<10)...)

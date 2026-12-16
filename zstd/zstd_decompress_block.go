@@ -2,10 +2,10 @@ package zstd
 
 import (
 	"encoding/binary"
-	"slices"
 	"sync/atomic"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
 )
@@ -1689,7 +1689,7 @@ func (d *dctx) decodeBlockSeqs(src, scratch []byte, b *decodedBlock) bool {
 	if e != 0 || 3*nbSeq > bsMax {
 		return false
 	}
-	seqs := slices.Grow(b.seqs[:0], nbSeq)[:nbSeq]
+	seqs := compat.Grow(b.seqs[:0], nbSeq)[:nbSeq]
 	b.seqs = seqs
 	if nbSeq > 0 {
 		var st seqState

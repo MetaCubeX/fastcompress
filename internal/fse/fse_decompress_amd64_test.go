@@ -5,10 +5,11 @@ package fse
 import (
 	"bytes"
 	"errors"
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
@@ -84,7 +85,7 @@ func TestDecompressAsmEquiv(t *testing.T) {
 		alphabet := 2 + rng.IntN(14)
 		for i := range src {
 			// skewed, so that some symbols cost no bits
-			src[i] = byte(min(rng.IntN(alphabet), rng.IntN(alphabet), rng.IntN(1+rng.IntN(alphabet))))
+			src[i] = byte(compat.Min(compat.Min(rng.IntN(alphabet), rng.IntN(alphabet)), rng.IntN(1+rng.IntN(alphabet))))
 		}
 		buf := make([]byte, 1024)
 		n, err := Compress2(buf, src, 255, uint(5+iter&1))

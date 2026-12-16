@@ -6,12 +6,12 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"io"
-	"math/rand/v2"
 	"os/exec"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -27,13 +27,13 @@ func TestLDMFinalizeDictCref(t *testing.T) {
 		hist[i] = byte(r.Uint32())
 	}
 	var samples [][]byte
-	for range 24 {
+	for j := 0; j < 24; j++ {
 		part := make([]byte, 12<<10)
 		for i := range part {
 			part[i] = byte(r.Uint32())
 		}
 		var s []byte
-		for k := range 5 {
+		for k := 0; k < 5; k++ {
 			at := len(s)
 			s = append(s, part...)
 			s[at+r.IntN(len(part))] += byte(k)

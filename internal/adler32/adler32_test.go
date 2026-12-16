@@ -2,8 +2,10 @@ package adler32
 
 import (
 	stdadler "hash/adler32"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // refUpdate is the textbook Adler-32 (RFC 1950 section 8.2, one byte at a
@@ -132,7 +134,7 @@ func TestChunkBoundaries(t *testing.T) {
 	}
 	short := testing.Short()
 	for _, n := range sizes {
-		n = min(n, 1<<20)
+		n = compat.Min(n, 1<<20)
 		for _, a0 := range []uint32{1, 65520<<16 | 65520, 0, selectInitialAdler(r)} {
 			if short && n > 1<<16 && a0 != 1 && a0 != 65520<<16|65520 {
 				continue

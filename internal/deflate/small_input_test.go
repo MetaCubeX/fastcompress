@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"fmt"
 	"math"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // jsonLike returns n bytes of compact JSON shaped like an OpenRTB bid
@@ -27,7 +28,7 @@ func jsonLike(seed uint64, n int) []byte {
 		switch k := r.IntN(10); {
 		case k < 3 && depth < 4:
 			b.WriteByte('{')
-			for i := range 1 + r.IntN(5) {
+			for i, n := 0, 1+r.IntN(5); i < n; i++ {
 				if i > 0 {
 					b.WriteByte(',')
 				}
@@ -37,7 +38,7 @@ func jsonLike(seed uint64, n int) []byte {
 			b.WriteByte('}')
 		case k < 4 && depth < 4:
 			b.WriteByte('[')
-			for i := range 1 + r.IntN(3) {
+			for i, n := 0, 1+r.IntN(3); i < n; i++ {
 				if i > 0 {
 					b.WriteByte(',')
 				}
@@ -91,7 +92,7 @@ func TestSmallInputTuningRoundTrip(t *testing.T) {
 				}
 			}
 			r := rand.New(rand.NewPCG(uint64(level+20), 3))
-			for s := range 6 {
+			for s := 0; s < 6; s++ {
 				data := jsonLike(uint64(s), r.IntN(70000))
 				if err := checkDecode(t, chunkStream(t, c, r, data), data); err != nil {
 					t.Fatalf("level %d skip %v chunks seed %d: %v", level, skip, s, err)
@@ -235,7 +236,7 @@ func TestSmallInputTuningAsmEquiv(t *testing.T) {
 // positions left out by the insert limit cross the slide.
 func TestSmallInputChunkSlideAsm(t *testing.T) {
 	e := newGreedyAsmEnv(t, 64<<10)
-	for i := range 3 {
+	for i := 0; i < 3; i++ {
 		e.refC[i].SetSmallInputTuning(true)
 		e.asmC[i].SetSmallInputTuning(true)
 	}
@@ -290,7 +291,7 @@ func TestSmallInputSlideSkip(t *testing.T) {
 	// The same through CompressChunk, with the history ending 50 bytes
 	// before the match.
 	e := newGreedyAsmEnv(t, n)
-	for i := range 3 {
+	for i := 0; i < 3; i++ {
 		e.refC[i].SetSmallInputTuning(true)
 		e.asmC[i].SetSmallInputTuning(true)
 	}

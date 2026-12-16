@@ -39,7 +39,7 @@ const (
 	fastloopPreloadableNbits = bitbufNbits
 	// Minimum number of bits that are preloadable but not consumable after
 	// REFILL_BITS_IN_FASTLOOP and any later consumption. C: PRELOAD_SLACK
-	preloadSlack = max(0, fastloopPreloadableNbits-maxBitsleft)
+	preloadSlack = fastloopPreloadableNbits - maxBitsleft
 
 	// Worst-case number of output bytes written by one fast loop
 	// iteration: 2 literals, a DEFLATE_MAX_MATCH_LEN match, and the
@@ -113,7 +113,8 @@ const (
 	_ uint = consumableNbits - offsetMaxbits
 	_ uint = fastloopPreloadableNbits - (offsetMaxbits + litlenTablebits)
 	// Before the match copy: no refill needed before the preload.
-	_ uint = fastloopPreloadableNbits - (max(offsetMaxbits-offsetTablebits, offsetMaxfastbits) + litlenTablebits)
+	_ uint = fastloopPreloadableNbits - (offsetMaxbits - offsetTablebits + litlenTablebits)
+	_ uint = fastloopPreloadableNbits - (offsetMaxfastbits + litlenTablebits)
 	// Generic loop: CAN_CONSUME(LENGTH_MAXBITS + OFFSET_MAXBITS) is true:
 	// no refills between the litlen and offset decodes.
 	_ uint = consumableNbits - (lengthMaxbits + offsetMaxbits)

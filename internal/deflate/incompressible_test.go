@@ -3,6 +3,7 @@ package deflate
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
@@ -441,7 +442,7 @@ func TestSkipIncompressibleRecords(t *testing.T) {
 		offsets := []int{0, 1, 3, size / 4, size / 2, size - 1}
 		if size <= 32 && !testing.Short() {
 			offsets = offsets[:0]
-			for o := range size {
+			for o := 0; o < size; o++ {
 				offsets = append(offsets, o)
 			}
 		}
@@ -547,7 +548,7 @@ func TestSkipIncompressibleNearOptimalPrime(t *testing.T) {
 	}
 	d := NewDecompressor()
 	var buf []byte
-	for m := range mixes {
+	for m := 0; m < mixes; m++ {
 		r := randData(uint64(m), 8)
 		var src []byte
 		for k := 0; k < 4; k++ {
@@ -582,7 +583,7 @@ func TestSkipIncompressibleBoundaryNoise(t *testing.T) {
 	}
 	worst := map[int]float64{}
 	perRun := map[int]int{}
-	for m := range mixes {
+	for m := 0; m < mixes; m++ {
 		r := randData(uint64(m)+9000, 16)
 		var src []byte
 		for k := 0; k < 4; k++ {
@@ -597,7 +598,7 @@ func TestSkipIncompressibleBoundaryNoise(t *testing.T) {
 				t.Fatalf("mix %d level %d: %d bytes with the shortcut (%d runs, %d stored), %d without", m, l,
 					len(on), st.runs, st.skipped, len(off))
 			}
-			worst[l] = max(worst[l], 100*float64(len(on)-len(off))/float64(len(off)))
+			worst[l] = math.Max(worst[l], 100*float64(len(on)-len(off))/float64(len(off)))
 			if st.runs > 0 {
 				perRun[l] = max(perRun[l], (len(on)-len(off))/st.runs)
 			}

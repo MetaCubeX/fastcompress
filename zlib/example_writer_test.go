@@ -17,7 +17,7 @@ func ExampleWriter() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	for i := range 3 {
+	for i := 0; i < 3; i++ {
 		fmt.Fprintf(w, "record %d\n", i)
 	}
 	if err := w.Close(); err != nil {

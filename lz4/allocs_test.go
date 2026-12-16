@@ -12,7 +12,7 @@ func allocsData(n int) []byte {
 	b := randText(11, n)
 	for i := 0; i+300 < n; i += 5000 {
 		copy(b[i:], randText(uint64(i), 300)) // other words, other matches
-		for j := range 100 {
+		for j := 0; j < 100; j++ {
 			b[i+j] = byte(i*7 + j*13)
 		}
 	}
@@ -69,7 +69,7 @@ func TestFrameAllocs(t *testing.T) {
 	} {
 		zero := func(name string, run func()) {
 			t.Helper()
-			for range 3 {
+			for i := 0; i < 3; i++ {
 				run()
 			}
 			if a := testing.AllocsPerRun(5, run); a != 0 {
@@ -188,7 +188,7 @@ func TestFrameMTAllocs(t *testing.T) {
 	} {
 		check := func(name string, run func()) {
 			t.Helper()
-			for range 10 {
+			for i := 0; i < 10; i++ {
 				run()
 			}
 			if a := testing.AllocsPerRun(10, run); a >= 1 {

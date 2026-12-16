@@ -3,7 +3,9 @@ package deflatetest
 import (
 	"fmt"
 	"hash/fnv"
-	"math/rand/v2"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // Case is one named, deterministic test input.
@@ -27,7 +29,7 @@ func Blocks(data []byte, size int) [][]byte {
 	}
 	var out [][]byte
 	for len(data) > 0 {
-		n := min(size, len(data))
+		n := compat.Min(size, len(data))
 		out = append(out, data[:n:n])
 		data = data[n:]
 	}
@@ -123,7 +125,7 @@ func text(r *rand.Rand, n int) []byte {
 	b := make([]byte, 0, n+32)
 	sent := 0
 	for len(b) < n {
-		w := vocab[min(intn(r, len(vocab)), intn(r, len(vocab)), intn(r, len(vocab)))]
+		w := vocab[compat.Min(compat.Min(intn(r, len(vocab)), intn(r, len(vocab))), intn(r, len(vocab)))]
 		if sent == 0 {
 			b = append(b, w[0]-32)
 			b = append(b, w[1:]...)
@@ -173,7 +175,7 @@ func manyShort(r *rand.Rand, n int) []byte {
 			b = append(b, byte(u32(r)))
 		}
 		l := 3 + intn(r, 4)
-		d := 1 + intn(r, min(len(b)-1, 32768))
+		d := 1 + intn(r, compat.Min(len(b)-1, 32768))
 		for k := 0; k < l; k++ {
 			b = append(b, b[len(b)-d])
 		}
@@ -242,7 +244,7 @@ func skewAlphabet(r *rand.Rand, n, k int) []byte {
 	b := make([]byte, 0, n+k)
 	b = append(b, syms...)
 	for len(b) < n {
-		b = append(b, syms[min(intn(r, k), intn(r, k))])
+		b = append(b, syms[compat.Min(intn(r, k), intn(r, k))])
 	}
 	return b[:n]
 }
@@ -272,7 +274,7 @@ func dense(r *rand.Rand, n int) ([]byte, int) {
 	for len(b) < n {
 		b = append(b, byte(u32(r)))
 		l := 3 + seqs&1
-		d := 4 + intn(r, min(len(b)-4, 32764))
+		d := 4 + intn(r, compat.Min(len(b)-4, 32764))
 		for k := 0; k < l; k++ {
 			b = append(b, b[len(b)-d])
 		}
@@ -369,7 +371,7 @@ func dense4(r *rand.Rand, n int) ([]byte, int) {
 	seqs := 0
 	for len(b) < n {
 		b = append(b, byte(u32(r)))
-		d := 5 + intn(r, min(len(b)-5, 2043))
+		d := 5 + intn(r, compat.Min(len(b)-5, 2043))
 		for k := 0; k < 4; k++ {
 			b = append(b, b[len(b)-d])
 		}
@@ -462,7 +464,7 @@ func hcChain(r *rand.Rand, n, maxDepth int) []byte {
 		b = append(b, 'W', 'X', 'Y', 'Z')
 		l := 0
 		if len(starts) > 1 {
-			d := 1 + intn(r, min(maxDepth-1, len(starts)-1))
+			d := 1 + intn(r, compat.Min(maxDepth-1, len(starts)-1))
 			src := starts[len(starts)-1-d] + 4
 			l = lens[intn(r, len(lens))]
 			b = append(b, b[src:src+l]...)
@@ -597,13 +599,13 @@ func lazyPairs(r *rand.Rand, n, maxOff int) []byte {
 	}
 	off := func(lo int) int {
 		k := 1 + intn(r, kMax)
-		return min(maxOff, max(lo, 1<<k+intn(r, 1<<k)))
+		return compat.Min(maxOff, compat.Max(lo, 1<<k+intn(r, 1<<k)))
 	}
 	b := make([]byte, 0, n+2*maxOff+600)
 	for len(b) < n {
 		L := lens[intn(r, len(lens))]
 		s := 1 + intn(r, 2)
-		M := min(258, max(3, L-1+intn(r, 5)))
+		M := compat.Min(258, compat.Max(3, L-1+intn(r, 5)))
 		t := randN(r, s+M+1)
 		o1, o2 := off(L+1), off(s+M+1)
 		// Copy intervals relative to p, guards included: [-o1, -o1+L+1)
@@ -611,7 +613,7 @@ func lazyPairs(r *rand.Rand, n, maxOff int) []byte {
 		if -o1 < s-o2+M+1 && s-o2-1 < -o1+L+1 {
 			continue
 		}
-		reg := max(o1, o2-s+1) + 1
+		reg := compat.Max(o1, o2-s+1) + 1
 		p := len(b) + reg
 		b = append(b, randN(r, reg)...)
 		copy(b[p-o1:], t[:L])
@@ -904,7 +906,7 @@ func Cases(short bool) []Case {
 	add("rebase-align-all", func(r *rand.Rand) []byte {
 		var plan [][2]int
 		for a := 0; a <= 258; a++ {
-			plan = append(plan, [2]int{a, [3]int{258, max(4, a), min(258, a+1)}[a%3]})
+			plan = append(plan, [2]int{a, [3]int{258, compat.Max(4, a), compat.Min(258, a+1)}[a%3]})
 		}
 		return rebaseAlign(r, plan)
 	})

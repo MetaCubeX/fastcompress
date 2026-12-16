@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 )
@@ -843,7 +844,7 @@ func TestHUFDecompressEntryPoints(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		clear(dst)
+		compat.Clear(dst)
 		if s.four {
 			err = Decompress4XUsingDTable(dst, s.comp[hSize:], &dt, 0)
 		} else {

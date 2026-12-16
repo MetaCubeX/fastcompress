@@ -116,7 +116,8 @@ func BenchmarkDecodeAll(b *testing.B) {
 						out := make([]byte, 0, block)
 						b.SetBytes(int64(len(src)))
 						b.ReportAllocs()
-						for b.Loop() {
+						b.ResetTimer()
+						for i := 0; i < b.N; i++ {
 							for _, fr := range frames {
 								if out, err = dec.DecodeAll(fr, out[:0]); err != nil {
 									b.Fatal(err)

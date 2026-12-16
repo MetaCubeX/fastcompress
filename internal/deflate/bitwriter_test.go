@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -94,7 +94,7 @@ func (s *bwScript) runC(t testing.TB) bwResult {
 type refPack struct{ bits []byte }
 
 func (p *refPack) add(v uint32, n uint) {
-	for i := range n {
+	for i := uint(0); i < n; i++ {
 		p.bits = append(p.bits, byte(v>>i&1))
 	}
 }
@@ -102,7 +102,7 @@ func (p *refPack) add(v uint32, n uint) {
 func (p *refPack) bytesAndRest() ([]byte, uint, uint64) {
 	nb := len(p.bits) / 8
 	out := make([]byte, nb)
-	for i := range nb * 8 {
+	for i := 0; i < nb*8; i++ {
 		out[i/8] |= p.bits[i] << (i % 8)
 	}
 	rest := uint64(0)
@@ -124,7 +124,7 @@ func genScript(r *rand.Rand, cap int, dirty bool) (*bwScript, *refPack) {
 	pending := s.bitcount
 	next := s.start
 	nops := r.IntN(400)
-	for range nops {
+	for i := 0; i < nops; i++ {
 		switch k := r.IntN(10); {
 		case k < 6:
 			var n uint
@@ -197,7 +197,7 @@ func checkAgainstRef(s *bwScript, p *refPack, g bwResult) error {
 	if g.bitbuf != rest {
 		return fmt.Errorf("pending bits %#x, want %#x", g.bitbuf, rest)
 	}
-	for i := range s.start {
+	for i := 0; i < s.start; i++ {
 		if g.buf[i] != bwFill {
 			return fmt.Errorf("byte %d before start written", i)
 		}
@@ -216,7 +216,7 @@ func TestBitwriterReference(t *testing.T) {
 	if testing.Short() {
 		iters = 3000
 	}
-	for i := range iters {
+	for i := 0; i < iters; i++ {
 		s, p := genScript(r, randCap(r), false)
 		g := s.runGo(t)
 		if err := checkAgainstRef(s, p, g); err != nil {
@@ -244,7 +244,7 @@ func TestBitwriterMatchLibdeflate(t *testing.T) {
 		{cap: 16, start: 8, ops: []bwOp{{0, 32, 0x01020304}, {0, 24, 0x050607}, {1, 0, 0}}},
 		{cap: 20, bitcount: 7, bitbuf: 0x55, ops: []bwOp{{0, 32, 0}, {0, 24, 0xffffff}, {1, 0, 0}, {0, 0, 0}, {1, 0, 0}}},
 	}
-	for range iters {
+	for i := 0; i < iters; i++ {
 		s, _ := genScript(r, randCap(r), r.IntN(3) == 0)
 		scripts = append(scripts, s)
 	}
@@ -311,7 +311,7 @@ func TestBitwriterNoAlloc(t *testing.T) {
 	n := testing.AllocsPerRun(100, func() {
 		var w outputBitstream
 		w.init(buf)
-		for i := range 1000 {
+		for i := 0; i < 1000; i++ {
 			w.addBits(uint32(i), 13)
 			w.addBits(uint32(i)&0x7f, 7)
 			w.flushBits()

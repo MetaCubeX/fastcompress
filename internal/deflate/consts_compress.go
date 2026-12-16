@@ -55,8 +55,8 @@ const (
 	// The largest block length ever used: the final block of length
 	// SOFT_MAX_BLOCK_LENGTH + MIN_BLOCK_LENGTH - 1, or a lazy2 block of
 	// SOFT_MAX_BLOCK_LENGTH + 1 + DEFLATE_MAX_MATCH_LEN. C: MAX_BLOCK_LENGTH
-	maxBlockLength = max(softMaxBlockLength+minBlockLength-1,
-		softMaxBlockLength+1+deflateMaxMatchLen)
+	maxBlockLength      = softMaxBlockLength + minBlockLength - 1
+	_              uint = maxBlockLength - (softMaxBlockLength + 1 + deflateMaxMatchLen)
 )
 
 // The Huffman code builder sorts (frequency, symbol) pairs packed into one

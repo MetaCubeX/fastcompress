@@ -3,12 +3,12 @@ package deflate
 import (
 	"bytes"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"strconv"
 	"sync"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
 
@@ -253,6 +253,7 @@ func diffLevelPar(t *testing.T, level int, name string, inputs []l1Input, capChe
 		return total
 	}
 	for i, b := range bs {
+		b := b
 		t.Run(fmt.Sprintf("%sbatch%d", name, i), func(t *testing.T) {
 			parallelCase(t)
 			diffRunBatch(t, mustCompressor(t, level), b, capChecks, seed2)
@@ -270,6 +271,7 @@ func diffLevelSuite(t *testing.T, levels []int, shortSilesia func(string) bool, 
 	t.Helper()
 	sh := &diffShared{}
 	for _, level := range levels {
+		level := level
 		t.Run(fmt.Sprintf("level%d", level), func(t *testing.T) {
 			parallelGroup(t)
 			t.Run("cases", func(t *testing.T) {
@@ -282,6 +284,7 @@ func diffLevelSuite(t *testing.T, levels []int, shortSilesia func(string) bool, 
 				parallelGroup(t)
 				files := silesiaInputs(t, level, shortSilesia)
 				for _, f := range files {
+					f := f
 					t.Run(f.name, func(t *testing.T) {
 						parallelCase(t)
 						data := f.load(t)

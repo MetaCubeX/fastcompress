@@ -5,8 +5,8 @@ package appendbuf
 
 import (
 	"math"
-	"slices"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
 )
 
@@ -24,7 +24,7 @@ const MaxExpansion = 4 * 258
 type Limit int
 
 // Set sets the limit to n; n <= 0 restores DefaultMaxOutput.
-func (l *Limit) Set(n int) { *l = Limit(max(n, 0)) }
+func (l *Limit) Set(n int) { *l = Limit(compat.Max(n, 0)) }
 
 // Get returns the limit.
 func (l Limit) Get() int {
@@ -76,7 +76,7 @@ func decompressEx(d *deflate.Decompressor, f Format, dst, src []byte) (nIn, nOut
 // compressed size. bound must be the CompressBound of f for len(src), so
 // compressing never fails.
 func Compress(c *deflate.Compressor, f Format, dst, src []byte, bound int) []byte {
-	dst = slices.Grow(dst, bound)
+	dst = compat.Grow(dst, bound)
 	n := compress(c, f, dst[len(dst):len(dst)+bound], src)
 	return dst[:len(dst)+n]
 }
@@ -94,19 +94,19 @@ func Compress(c *deflate.Compressor, f Format, dst, src []byte, bound int) []byt
 // the error is the decoder's or errOutputLimit.
 func Decompress(d *deflate.Decompressor, f Format, dst, src []byte, sizeHint, maxOutput int, errOutputLimit error) ([]byte, error) {
 	// len(dst)+limit must not overflow.
-	limit := min(maxOutput, math.MaxInt-len(dst))
+	limit := compat.Min(maxOutput, math.MaxInt-len(dst))
 	size := sizeHint
 	if size <= 0 {
-		size = max(min(len(src), limit/4)*4, 1024)
+		size = compat.Max(compat.Min(len(src), limit/4)*4, 1024)
 	}
 	// No input of len(src) bytes decompresses to more than
 	// MaxExpansion*len(src) bytes: a larger hint is wrong, so do not
 	// allocate for it (the doubling below would still recover).
 	if len(src) <= (math.MaxInt-1024)/MaxExpansion {
-		size = min(size, MaxExpansion*len(src)+1024)
+		size = compat.Min(size, MaxExpansion*len(src)+1024)
 	}
 	// Spare capacity costs nothing: use all of it.
-	size = min(max(size, cap(dst)-len(dst)), limit)
+	size = compat.Min(compat.Max(size, cap(dst)-len(dst)), limit)
 	for {
 		if cap(dst)-len(dst) < size {
 			// Exact size, not slices.Grow: growslice rounding could
@@ -146,16 +146,16 @@ const ScratchMax = 1 << 20
 // Decompress (decoding into the result's array, from the next size). On
 // error it returns dst and the error Decompress would return.
 func DecompressScratch(d *deflate.Decompressor, f Format, scratch *[]byte, dst, src []byte, maxOutput int, errOutputLimit error) ([]byte, error) {
-	limit := min(maxOutput, math.MaxInt-len(dst))
-	size := max(min(len(src), limit/4)*4, 1024)
+	limit := compat.Min(maxOutput, math.MaxInt-len(dst))
+	size := compat.Max(compat.Min(len(src), limit/4)*4, 1024)
 	if len(src) <= (math.MaxInt-1024)/MaxExpansion {
-		size = min(size, MaxExpansion*len(src)+1024)
+		size = compat.Min(size, MaxExpansion*len(src)+1024)
 	}
-	size = min(max(size, cap(*scratch)), limit)
+	size = compat.Min(compat.Max(size, cap(*scratch)), limit)
 	// Scratch attempts never pass ScratchMax: a larger first size or a
 	// doubling that jumps over it is cut to it, and only an output that
 	// does not fit there goes on as Decompress.
-	size = min(size, ScratchMax)
+	size = compat.Min(size, ScratchMax)
 	for {
 		if cap(*scratch) < size {
 			*scratch = make([]byte, size)
@@ -190,7 +190,7 @@ func DecompressScratch(d *deflate.Decompressor, f Format, scratch *[]byte, dst, 
 			size = next
 			break
 		}
-		size = min(next, ScratchMax)
+		size = compat.Min(next, ScratchMax)
 	}
 	return Decompress(d, f, dst, src, size, maxOutput, errOutputLimit)
 }

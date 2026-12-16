@@ -3,7 +3,6 @@ package zstd
 import (
 	"errors"
 	"io"
-	"maps"
 	"math"
 	"sync"
 	"sync/atomic"
@@ -131,7 +130,7 @@ func NewReader(r io.Reader, opts ...DOption) (*Decoder, error) {
 		}
 	}
 	d.dctxs = make(chan *dctx, d.o.concurrent)
-	for range d.o.concurrent {
+	for i := 0; i < d.o.concurrent; i++ {
 		d.dctxs <- nil
 	}
 	d.dicts = d.o.ddictSet()
@@ -283,7 +282,12 @@ func (d *Decoder) ResetWithOptions(r io.Reader, opts ...DOption) error {
 		return ErrDecoderClosed
 	}
 	o := d.o
-	o.dicts = maps.Clone(d.o.dicts)
+	if d.o.dicts != nil {
+		o.dicts = make(map[uint32]*ddict, len(d.o.dicts))
+		for id, dict := range d.o.dicts {
+			o.dicts[id] = dict
+		}
+	}
 	for _, opt := range opts {
 		if err := opt(&o); err != nil {
 			return err
@@ -565,7 +569,7 @@ func (s *decStream) readInput() error {
 	}
 	s.inEnd = copy(s.in, s.in[s.inPos:s.inEnd])
 	s.inPos = 0
-	for range 100 {
+	for i := 0; i < 100; i++ {
 		nr, err := s.r.Read(s.in[s.inEnd:])
 		if nr < 0 || nr > len(s.in)-s.inEnd {
 			return errors.New("zstd: io.Reader returned an invalid count")

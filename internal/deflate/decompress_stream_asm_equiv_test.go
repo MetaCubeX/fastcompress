@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
@@ -170,7 +170,7 @@ func (b *streamEquivBufs) trace(t testing.TB, src, dict []byte, step, room func(
 // sameTrace fails unless got and want are identical call by call.
 func sameTrace(t testing.TB, name string, got, want streamTraceResult) {
 	t.Helper()
-	for i := range min(len(got.calls), len(want.calls)) {
+	for i, n := 0, min(len(got.calls), len(want.calls)); i < n; i++ {
 		g, w := got.calls[i], want.calls[i]
 		if g.res != w.res || g.nIn != w.nIn || g.nOut != w.nOut || g.s != w.s || !bytes.Equal(g.win, w.win) {
 			t.Fatalf("%s: call %d of %d: asm result=%d in=%d out=%d state %+v, Go result=%d in=%d out=%d state %+v, "+
@@ -279,7 +279,7 @@ func dictStreams() (cases []streamAsmCase) {
 				if d == hist {
 					r := rand.New(rand.NewPCG(uint64(n), uint64(lead)))
 					outLen := lead + 258
-					for range 64 {
+					for i := 0; i < 64; i++ {
 						l := 3 + r.IntN(256)
 						toks = append(toks, lit(byte(r.Uint64())), match(l, 1+r.IntN(min(deflateMaxMatchOffset, n+outLen+1))))
 						outLen += 1 + l
@@ -569,7 +569,8 @@ func BenchmarkStreamReaderFastloop(b *testing.B) {
 				br := bytes.NewReader(comp)
 				b.SetBytes(int64(len(data)))
 				withDeflateAsm(on, func() {
-					for b.Loop() {
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
 						br.Reset(comp)
 						z.Reset(br, nil)
 						for {

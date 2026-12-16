@@ -2,10 +2,10 @@ package deflate
 
 import (
 	"encoding/binary"
-	"slices"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -36,8 +36,8 @@ func guardedPos(t testing.TB, n int, after bool) []mfPos {
 // off and on.
 func checkMatchfinderAsm(t testing.TB, vals []mfPos) {
 	t.Helper()
-	wantRebase := slices.Clone(vals)
-	wantInit := slices.Clone(vals)
+	wantRebase := compat.Clone(vals)
+	wantInit := compat.Clone(vals)
 	withDeflateAsm(false, func() {
 		matchfinderRebase(wantRebase)
 		matchfinderInit(wantInit)
@@ -46,12 +46,12 @@ func checkMatchfinderAsm(t testing.TB, vals []mfPos) {
 		got := guardedPos(t, len(vals), after)
 		copy(got, vals)
 		withDeflateAsm(true, func() { matchfinderRebase(got) })
-		if !slices.Equal(got, wantRebase) {
+		if !compat.Equal(got, wantRebase) {
 			t.Fatalf("matchfinderRebase (n %d, guard after %v): asm differs from Go", len(vals), after)
 		}
 		copy(got, vals)
 		withDeflateAsm(true, func() { matchfinderInit(got) })
-		if !slices.Equal(got, wantInit) {
+		if !compat.Equal(got, wantInit) {
 			t.Fatalf("matchfinderInit (n %d, guard after %v): asm differs from Go", len(vals), after)
 		}
 	}
@@ -66,12 +66,12 @@ func checkMatchfinderAsm(t testing.TB, vals []mfPos) {
 		got := guardedPos(t, n, true)
 		copy(got, vals)
 		matchfinderRebaseSSE2(got)
-		if !slices.Equal(got, wantRebase[:n]) {
+		if !compat.Equal(got, wantRebase[:n]) {
 			t.Fatalf("matchfinderRebaseSSE2 (n %d, guard at %d): differs from Go", len(vals), n)
 		}
 		copy(got, vals)
 		matchfinderInitSSE2(got)
-		if !slices.Equal(got, wantInit[:n]) {
+		if !compat.Equal(got, wantInit[:n]) {
 			t.Fatalf("matchfinderInitSSE2 (n %d, guard at %d): differs from Go", len(vals), n)
 		}
 	})

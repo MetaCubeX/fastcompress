@@ -87,7 +87,9 @@ const (
 	// litBufferExtraSize is the extra buffer that compensates when dst is
 	// not large enough to store litBuffer.
 	// C: ZSTD_LITBUFFEREXTRASIZE = BOUNDED(ZSTD_LBMIN, ZSTD_DECODER_INTERNAL_BUFFER, ZSTD_LBMAX)
-	litBufferExtraSize = max(lbMin, min(decoderInternalBuffer, lbMax))
+	litBufferExtraSize      = decoderInternalBuffer
+	_                  uint = decoderInternalBuffer - lbMin
+	_                  uint = lbMax - decoderInternalBuffer
 )
 
 // litLocation. C: zstd_decompress_internal.h:ZSTD_litLocation_e

@@ -306,6 +306,11 @@ jobs:
         run: go test -timeout 30m -race ./...
       # Modules that require fcgzhttp ignore its replace directive and get
       # the fastcompress version in its go.mod: test against that one too.
+      # The released v0.2.10 dependency still needs Go 1.25.
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache-dependency-path: fcgzhttp/go.mod
       - name: Test (declared fastcompress version)
         run: |
           go mod edit -dropreplace=github.com/vahid-sohrabloo/fastcompress

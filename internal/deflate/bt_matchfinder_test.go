@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -239,7 +239,7 @@ func diffBtmfScripts(t *testing.T, r *rand.Rand, count int, withCompress bool) {
 		}
 		all, starts = all[:0], starts[:0]
 	}
-	for range count {
+	for i := 0; i < count; i++ {
 		starts = append(starts, len(all))
 		all = append(all, btScript(r, testing.Short(), withCompress)...)
 		if len(all) > 16<<20 {

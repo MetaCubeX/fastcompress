@@ -266,7 +266,7 @@ safeDecode:
 			}
 			if ll > oend-mfLimit-op || ll > iend-(2+1+lastLiterals)-ip {
 				if partial {
-					ll = min(ll, iend-ip, oend-op)
+					ll = min(min(ll, iend-ip), oend-op)
 				} else if ll != iend-ip || ll > oend-op {
 					if ll <= iend-ip && ll > oend-mfLimit-op {
 						return 0, ErrDstTooSmall

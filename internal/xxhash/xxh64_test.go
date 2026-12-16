@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -20,7 +21,7 @@ func TestXXH64Cref(t *testing.T) {
 			for _, piece := range []int{1, 7, 64, 4096} {
 				d := New(seed)
 				for b := in; len(b) > 0; {
-					n := min(piece, len(b))
+					n := compat.Min(piece, len(b))
 					if _, err := d.Write(b[:n]); err != nil {
 						t.Fatal(err)
 					}

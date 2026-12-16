@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/vahid-sohrabloo/fastcompress/gzip"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -72,7 +73,7 @@ func TestWriterHeaderMatchesStdlib(t *testing.T) {
 			continue
 		}
 		if !bytes.Equal(b.Bytes()[:headerEnd(t, b.Bytes())], sb.Bytes()[:headerEnd(t, sb.Bytes())]) {
-			t.Fatalf("case %d: header % x, stdlib % x", i, b.Bytes()[:min(b.Len(), 40)], sb.Bytes()[:min(sb.Len(), 40)])
+			t.Fatalf("case %d: header % x, stdlib % x", i, b.Bytes()[:compat.Min(b.Len(), 40)], sb.Bytes()[:compat.Min(sb.Len(), 40)])
 		}
 		r, err := stdgzip.NewReader(bytes.NewReader(b.Bytes()))
 		if err != nil {
@@ -164,7 +165,7 @@ func TestWriterMultistream(t *testing.T) {
 	var b bytes.Buffer
 	z := gzip.NewWriter(&b)
 	var want []byte
-	for i := range 4 {
+	for i := 0; i < 4; i++ {
 		if z.OS != 255 || z.Name != "" {
 			t.Fatalf("member %d: Header %+v after Reset", i, z.Header)
 		}
@@ -278,8 +279,8 @@ func TestWriterLargeMember(t *testing.T) {
 	}
 	var b bytes.Buffer
 	z, _ := gzip.NewWriterLevel(&b, gzip.BestSpeed)
-	for p := data; len(p) > 0; p = p[min(len(p), 3<<20):] {
-		z.Write(p[:min(len(p), 3<<20)])
+	for p := data; len(p) > 0; p = p[compat.Min(len(p), 3<<20):] {
+		z.Write(p[:compat.Min(len(p), 3<<20)])
 	}
 	if err := z.Close(); err != nil {
 		t.Fatal(err)

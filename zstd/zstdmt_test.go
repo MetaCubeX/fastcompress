@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -14,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -197,7 +197,7 @@ func TestCrefMTStream(t *testing.T) {
 			args := sc.crefArgs(len(src))
 			args = append(args, "-workers", "2")
 			want := creftest.Run(t, src, args...)
-			for i := range 2 {
+			for i := 0; i < 2; i++ {
 				got, err := writerStream(e, sc, src)
 				if err != nil {
 					t.Fatal(err)
@@ -288,7 +288,7 @@ func TestMTDeterministic(t *testing.T) {
 	}
 	src := asyncTestData(n, 21)
 	var wantAll, wantStream []byte
-	for rep := range 2 {
+	for rep := 0; rep < 2; rep++ {
 		for _, w := range []int{2, 3, 8} {
 			e := newTestEncoder(t, zmtOpts(3, 17, true, w)...)
 			all := e.EncodeAll(src, nil)
@@ -325,11 +325,12 @@ func TestMTConcurrentEncodeAll(t *testing.T) {
 	want := e.EncodeAll(src, nil)
 	var wg sync.WaitGroup
 	errs := make(chan error, 6)
-	for g := range 6 {
+	for g := 0; g < 6; g++ {
+		g := g
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for range 3 {
+			for i := 0; i < 3; i++ {
 				if got := e.EncodeAll(src, nil); !bytes.Equal(got, want) {
 					errs <- fmt.Errorf("goroutine %d: frame differs", g)
 					return
@@ -574,7 +575,7 @@ func TestMTEmptyAndSmall(t *testing.T) {
 	if _, err := e.Write(src[:1000]); err != nil {
 		t.Fatal(err)
 	}
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		if err := e.Flush(); err != nil {
 			t.Fatal(err)
 		}
@@ -615,7 +616,7 @@ func BenchmarkEncoderConcurrentBlocks(b *testing.B) {
 				dir := os.Getenv("MTBENCH_OUT")
 				b.SetBytes(int64(len(src)))
 				b.ResetTimer()
-				for i := range b.N {
+				for i := 0; i < b.N; i++ {
 					if dir != "" && i == b.N-1 {
 						w.w = &out
 					}

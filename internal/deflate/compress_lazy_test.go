@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -108,7 +108,7 @@ func TestCompressLazyBlockEnds(t *testing.T) {
 		case 0:
 			shift = append(shift, bytes.Repeat([]byte("the quick brown fox "), 1000)...)
 		case 1:
-			for range 20000 {
+			for i := 0; i < 20000; i++ {
 				shift = append(shift, byte(r.Uint32()))
 			}
 		default:
@@ -118,13 +118,13 @@ func TestCompressLazyBlockEnds(t *testing.T) {
 	// A literal and a 3-byte copy at a distance of at most 8192 (lazy takes
 	// length 3 matches up to 8192): about one sequence per 4 bytes.
 	dense := make([]byte, 0, 300000)
-	for range 8192 {
+	for i := 0; i < 8192; i++ {
 		dense = append(dense, byte(r.Uint32()))
 	}
 	for len(dense) < 300000 {
 		dense = append(dense, byte(r.Uint32()))
 		d := 4 + r.IntN(8188)
-		for range 3 {
+		for i := 0; i < 3; i++ {
 			dense = append(dense, dense[len(dense)-d])
 		}
 	}
@@ -212,7 +212,7 @@ func TestCompressLazyReuse(t *testing.T) {
 	}
 	for _, level := range lazyLevels {
 		reused := mustCompressor(t, level)
-		for round := range 2 {
+		for round := 0; round < 2; round++ {
 			for i, in := range inputs {
 				want := compressAt(t, mustCompressor(t, level), in)
 				if got := compressAt(t, reused, in); !bytes.Equal(got, want) {

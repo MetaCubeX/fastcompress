@@ -2,9 +2,9 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -62,17 +62,17 @@ func TestLLIncPriceInvariant(t *testing.T) {
 	for i := range lits {
 		lits[i] = byte(r.IntN(64))
 	}
-	for i := range 20 {
+	for i := 0; i < 20; i++ {
 		optLevel = 2 * (i % 2)
 		o := &optState{symbolCosts: &entropyCTables{}}
-		for range 8 {
+		for i := 0; i < 8; i++ {
 			rescaleFreqs(o, lits[:1000+r.IntN(len(lits)-1000)], optLevel)
 			if o.priceType == zopPredef {
 				t.Fatal("expected dynamic prices")
 			}
 			check(o, "after rescaleFreqs")
-			for range 1 + r.IntN(50) {
-				for range 1 + r.IntN(20) {
+			for n := 1 + r.IntN(50); n > 0; n-- {
+				for n := 1 + r.IntN(20); n > 0; n-- {
 					ll := uint32(r.IntN(1 << uint(r.IntN(17))))
 					updateStats(o, ll, lits, uint32(1+r.IntN(1<<20)), uint32(3+r.IntN(1000)))
 				}

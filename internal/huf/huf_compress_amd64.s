@@ -1,6 +1,7 @@
 //go:build amd64 && !appengine && !noasm && !purego && gc
 
 #include "textflag.h"
+#include "../compat/pcalign_amd64.h"
 
 // ADD(i): add the code of src[i] (C: HUF_addBits with kFast): container =
 // container >> elt | elt; pos += elt. A CElt is the code in its top nbBits
@@ -347,7 +348,7 @@ x10odd:
 x10check:
 	TESTQ DX, DX
 	JEQ   x10close
-	PCALIGN $16
+	ALIGN(16)
 
 x10loop:
 	SUBQ $10, DX

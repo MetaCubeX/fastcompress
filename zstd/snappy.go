@@ -249,7 +249,7 @@ func (r *SnappyConverter) convertChunk(data []byte, tooLong bool) ([]byte, error
 					return nil, ErrSnappyCorrupt
 				}
 				l = 0
-				for j := range nb {
+				for j := 0; j < nb; j++ {
 					l |= uint64(src[j]) << (8 * j)
 				}
 				src = src[nb:]
@@ -284,7 +284,7 @@ func (r *SnappyConverter) convertChunk(data []byte, tooLong bool) ([]byte, error
 		if off == 0 || off > uint64(pos) || l > uint64(dLen-pos) {
 			return nil, ErrSnappyCorrupt
 		}
-		for i := range int(l) {
+		for i := 0; i < int(l); i++ {
 			dst = append(dst, dst[pos+i-int(off)])
 		}
 		if l >= minMatch {

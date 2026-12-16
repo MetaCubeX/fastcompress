@@ -2,9 +2,10 @@ package deflate
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // fsWords returns n bytes of 4-byte words from a dictionary of 16, each
@@ -35,7 +36,7 @@ func fsInputs() [][]byte {
 			bytes.Repeat([]byte("ab"), n/2+1)[:n], fsWords(seed+300, n)}
 	}
 	var ins [][]byte
-	for n := range 400 {
+	for n := 0; n < 400; n++ {
 		ins = append(ins, kinds(uint64(n), n)...)
 	}
 	for i, n := range []int{1000, 1500, 2048, 3000, 4096, 7000, 15000, 32767, 32768, 32769, 40000, 65535,
@@ -67,7 +68,7 @@ func usedSmall(c *Compressor, run func()) bool {
 // never used).
 func TestFastestSmallRoundTrip(t *testing.T) {
 	c := fsCompressor(t)
-	for pass := range 2 {
+	for pass := 0; pass < 2; pass++ {
 		for i, in := range fsInputs() {
 			var got []byte
 			used := usedSmall(c, func() { got = compressAt(t, c, in) })
@@ -189,7 +190,7 @@ func TestFastestSmallBaseReset(t *testing.T) {
 	}
 	c.pf.fsBase = fsBaseMax + 1
 	compressAt(t, c, in)
-	if i := slices.Index(c.pf.fsTab[:], stale); i >= 0 {
+	if i := compat.Index(c.pf.fsTab[:], stale); i >= 0 {
 		t.Fatalf("entry %d kept across the reset", i)
 	}
 }
@@ -251,7 +252,7 @@ func TestFastestSmallGoldenSizes(t *testing.T) {
 			len(compressAt(t, c, structuredInput(uint64(600+i), n))))
 	}
 	want := []int{576, 211, 1418, 257, 4384, 2279, 16001, 9204, 26396, 14744}
-	if !slices.Equal(got, want) {
+	if !compat.Equal(got, want) {
 		t.Fatalf("sizes %v, want %v", got, want)
 	}
 }

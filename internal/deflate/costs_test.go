@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -71,7 +71,7 @@ func runNoptScript(t testing.TB, script []byte) []byte {
 		ncache := int(u32(p))
 		p += 4
 		mc := c.pnState.matchCache[:]
-		for i := range ncache {
+		for i := 0; i < ncache; i++ {
 			mc[i] = lzMatch{binary.LittleEndian.Uint16(script[p+4*i:]), binary.LittleEndian.Uint16(script[p+4*i+2:])}
 		}
 		return p + 4*ncache, ncache
@@ -295,7 +295,7 @@ func noptMutate(r *rand.Rand, ms []lzMatch, p int) []lzMatch {
 	default:
 		var out []lzMatch
 		ln := uint16(2)
-		for range 1 + r.IntN(6) {
+		for n := 1 + r.IntN(6); n > 0; n-- {
 			ln += uint16(1 + r.IntN([]int{1, 3, 40}[r.IntN(3)]))
 			if ln > deflateMaxMatchLen || p+int(ln) > maxBlockLength {
 				break
@@ -326,16 +326,16 @@ func noptScript(r *rand.Rand, short bool) []byte {
 	b = append(b, 'L', byte(level))
 	randCosts := func() {
 		b = append(b, 'C')
-		for range deflateNumLiterals + deflateMaxMatchLen + 1 + deflateNumOffsetSyms {
+		for i := 0; i < deflateNumLiterals+deflateMaxMatchLen+1+deflateNumOffsetSyms; i++ {
 			u32(uint32(r.IntN([]int{2, 300, 4000}[r.IntN(3)])))
 		}
 	}
 	randStats := func() {
 		b = append(b, 'S')
 		scale := []int{1, 100, 1 << 16, 1 << 24}[r.IntN(4)]
-		for range 3 {
+		for i := 0; i < 3; i++ {
 			sum := uint32(0)
-			for range numObservationTypes {
+			for i := 0; i < numObservationTypes; i++ {
 				v := uint32(r.IntN(scale))
 				if r.IntN(4) == 0 {
 					v = 0
@@ -348,7 +348,7 @@ func noptScript(r *rand.Rand, short bool) []byte {
 			}
 			u32(sum)
 		}
-		for range 2 * (deflateMaxMatchLen + 1) {
+		for i := 0; i < 2*(deflateMaxMatchLen+1); i++ {
 			v := uint32(0)
 			if r.IntN(3) == 0 {
 				v = uint32(r.IntN([]int{3, 50, 3000}[r.IntN(3)]))
@@ -398,7 +398,7 @@ func noptScript(r *rand.Rand, short bool) []byte {
 	}
 	randCosts()
 	randStats()
-	for range 1 + r.IntN(8) {
+	for n := 1 + r.IntN(8); n > 0; n-- {
 		switch k := r.IntN(20); {
 		case k < 2:
 			randCosts()
@@ -406,7 +406,7 @@ func noptScript(r *rand.Rand, short bool) []byte {
 			randStats()
 		case k < 5:
 			b = append(b, 'f')
-			for range deflateNumLitlenSyms + deflateNumOffsetSyms {
+			for i := 0; i < deflateNumLitlenSyms+deflateNumOffsetSyms; i++ {
 				v := byte(0)
 				if r.IntN(3) != 0 {
 					v = byte(1 + r.IntN(15))
@@ -435,7 +435,7 @@ func noptScript(r *rand.Rand, short bool) []byte {
 			b = append(b, d...)
 		case k < 12:
 			b = append(b, 't')
-			for range deflateNumLitlenSyms + deflateNumOffsetSyms {
+			for i := 0; i < deflateNumLitlenSyms+deflateNumOffsetSyms; i++ {
 				v := uint32(0)
 				if r.IntN(2) == 0 {
 					v = uint32(r.IntN([]int{2, 100, 100000}[r.IntN(3)]))
@@ -532,7 +532,7 @@ func TestNearOptimalStagesMatchLibdeflate(t *testing.T) {
 		all, starts = all[:0], starts[:0]
 	}
 	noptOutcomes = struct{ literals, static, overflow, other int }{}
-	for range n {
+	for i := 0; i < n; i++ {
 		starts = append(starts, len(all))
 		all = append(all, noptScript(r, testing.Short())...)
 		if len(all) > 32<<20 {
@@ -543,7 +543,7 @@ func TestNearOptimalStagesMatchLibdeflate(t *testing.T) {
 	o := noptOutcomes
 	t.Logf("optimize_and_flush outcomes: only literals %d, static path %d, overflow %d, other %d", o.literals,
 		o.static, o.overflow, o.other)
-	if min(o.literals, o.static, o.overflow) < n/400 || o.other < n/10 {
+	if min(min(o.literals, o.static), o.overflow) < n/400 || o.other < n/10 {
 		t.Errorf("an optimize_and_flush outcome is (nearly) never exercised: %+v", o)
 	}
 }

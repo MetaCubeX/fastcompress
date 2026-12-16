@@ -9,11 +9,11 @@ import (
 	"hash/crc32"
 	"io"
 	"math"
-	"math/rand/v2"
 	"strings"
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/adler32"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
@@ -132,6 +132,7 @@ func TestContainerCompressMatchLibdeflate(t *testing.T) {
 	creftest.LDBin(t)
 	sh := &diffShared{}
 	for _, level := range deflatetest.Levels() {
+		level := level
 		t.Run(fmt.Sprintf("level%d", level), func(t *testing.T) {
 			parallelCase(t)
 			inputs := containerCompressInputs(t, sh, level)

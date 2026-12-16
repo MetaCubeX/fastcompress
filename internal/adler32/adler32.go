@@ -7,6 +7,8 @@
 // libdeflate's portable implementation does.
 package adler32
 
+import "github.com/vahid-sohrabloo/fastcompress/internal/compat"
+
 // Init is the Adler-32 of the empty string, the value to start Update from.
 // C: libdeflate_adler32(..., NULL, ...) returns it ("Return initial value").
 const Init uint32 = 1
@@ -53,7 +55,7 @@ func Update(adler uint32, p []byte) uint32 {
 	s2 := adler >> 16
 
 	for len(p) != 0 {
-		n := min(len(p), maxChunkLen&^3)
+		n := compat.Min(len(p), maxChunkLen&^3)
 		s1, s2 = chunk(s1, s2, p[:n])
 		p = p[n:]
 	}

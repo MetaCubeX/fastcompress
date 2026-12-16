@@ -1,6 +1,7 @@
 //go:build amd64 && !appengine && !noasm && !purego && gc
 
 #include "textflag.h"
+#include "../internal/compat/pcalign_amd64.h"
 
 // HASHL(pos, dst): long hash, (le64(b[pos:]) * prime8bytes) >> hShiftL.
 // HASHS(pos, dst): short hash, ((le64(b[pos:]) << shiftS) * primeS) >> hShiftS,

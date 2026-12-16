@@ -5,9 +5,10 @@ import (
 	stdzlib "compress/zlib"
 	"errors"
 	"io"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/zlib"
 )
 
@@ -17,14 +18,14 @@ import (
 func TestWriterDict(t *testing.T) {
 	for _, dl := range []int{0, 1, 1000, 50000} {
 		dict := streamData(uint64(dl), dl)
-		data := append(bytes.Clone(dict[max(0, dl-20000):]), streamData(5, 30000)...)
+		data := append(bytes.Clone(dict[compat.Max(0, dl-20000):]), streamData(5, 30000)...)
 		for _, level := range []int{zlib.HuffmanOnly, 0, 1, 6, 9, 12} {
 			var b bytes.Buffer
 			z, err := zlib.NewWriterLevelDict(&b, level, dict)
 			if err != nil {
 				t.Fatal(err)
 			}
-			for round := range 2 {
+			for round := 0; round < 2; round++ {
 				b.Reset()
 				z.Reset(&b)
 				z.Write(data)

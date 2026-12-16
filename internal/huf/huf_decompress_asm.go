@@ -61,7 +61,7 @@ func (a *fastArgs) fill(args *decompressFastArgs, dt *DTable) {
 	a.ilowest = &args.src[0]
 	a.oend = args.oend
 	a.dst = &args.dst[0]
-	for i := range 4 {
+	for i := 0; i < 4; i++ {
 		a.ip[i], a.op[i], a.bits[i] = args.ip[i], args.op[i], args.bits[i]
 	}
 }
@@ -69,7 +69,7 @@ func (a *fastArgs) fill(args *decompressFastArgs, dt *DTable) {
 // saveFastArgs stores the loop state the assembly left in a back into args,
 // one word at a time (see fill).
 func saveFastArgs(args *decompressFastArgs, a *fastArgs) {
-	for i := range 4 {
+	for i := 0; i < 4; i++ {
 		args.ip[i], args.op[i], args.bits[i] = a.ip[i], a.op[i], a.bits[i]
 	}
 }

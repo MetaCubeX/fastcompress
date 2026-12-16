@@ -55,6 +55,7 @@
 #define L_RET 32(SP)
 #define L_ML2 40(SP)
 #define L_OFB2 48(SP)
+#include "../internal/compat/pcalign_amd64.h"
 
 // rowSearch44: rowFindBestMatch (noDict, mls 4, rowLog 4) at DI = ip, R15 = p,
 // with ZSTD_row_update_internal (useCache = 1) inlined.
@@ -126,7 +127,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $15, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -223,7 +224,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -259,7 +260,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -314,7 +315,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -357,7 +358,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -370,7 +371,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -380,7 +381,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -396,7 +397,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -444,7 +445,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -457,7 +458,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -488,7 +489,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -558,7 +559,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0x9e3779b100000000, DX
@@ -1057,7 +1058,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $31, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -1160,7 +1161,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -1195,7 +1196,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -1250,7 +1251,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -1293,7 +1294,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -1306,7 +1307,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -1316,7 +1317,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -1332,7 +1333,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -1380,7 +1381,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -1393,7 +1394,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -1424,7 +1425,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -1495,7 +1496,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0x9e3779b100000000, DX
@@ -1996,7 +1997,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $63, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -2111,7 +2112,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -2146,7 +2147,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -2201,7 +2202,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -2244,7 +2245,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -2257,7 +2258,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -2267,7 +2268,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -2283,7 +2284,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -2331,7 +2332,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -2344,7 +2345,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -2375,7 +2376,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -2447,7 +2448,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0x9e3779b100000000, DX
@@ -2950,7 +2951,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $15, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -3047,7 +3048,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -3083,7 +3084,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -3138,7 +3139,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -3181,7 +3182,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -3194,7 +3195,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -3204,7 +3205,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -3220,7 +3221,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -3268,7 +3269,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -3281,7 +3282,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -3312,7 +3313,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -3382,7 +3383,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbb000000, DX
@@ -3881,7 +3882,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $31, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -3984,7 +3985,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -4019,7 +4020,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -4074,7 +4075,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -4117,7 +4118,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -4130,7 +4131,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -4140,7 +4141,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -4156,7 +4157,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -4204,7 +4205,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -4217,7 +4218,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -4248,7 +4249,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -4319,7 +4320,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbb000000, DX
@@ -4820,7 +4821,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $63, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -4935,7 +4936,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -4970,7 +4971,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -5025,7 +5026,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -5068,7 +5069,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -5081,7 +5082,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -5091,7 +5092,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -5107,7 +5108,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -5155,7 +5156,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -5168,7 +5169,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -5199,7 +5200,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -5271,7 +5272,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbb000000, DX
@@ -5774,7 +5775,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $15, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -5871,7 +5872,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -5907,7 +5908,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -5962,7 +5963,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -6005,7 +6006,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -6018,7 +6019,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -6028,7 +6029,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -6044,7 +6045,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -6092,7 +6093,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -6105,7 +6106,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -6136,7 +6137,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -6206,7 +6207,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbf9b0000, DX
@@ -6705,7 +6706,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $31, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -6808,7 +6809,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -6843,7 +6844,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -6898,7 +6899,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -6941,7 +6942,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -6954,7 +6955,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -6964,7 +6965,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -6980,7 +6981,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -7028,7 +7029,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -7041,7 +7042,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -7072,7 +7073,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -7143,7 +7144,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbf9b0000, DX
@@ -7644,7 +7645,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL $63, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -7759,7 +7760,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -7794,7 +7795,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -7849,7 +7850,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -7892,7 +7893,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -7905,7 +7906,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -7915,7 +7916,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -7931,7 +7932,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -7979,7 +7980,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -7992,7 +7993,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -8023,7 +8024,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -8095,7 +8096,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  $0xcf1bbcdcbf9b0000, DX

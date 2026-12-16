@@ -1,6 +1,7 @@
 //go:build amd64 && !appengine && !noasm && !purego && gc
 
 #include "textflag.h"
+#include "../internal/compat/pcalign_amd64.h"
 
 // HASHF(pos, dst): dst = (le64(b[pos:]) * (prime << mlsShift)) >> CX,
 // with CX = hShift (as in zstd_fast_amd64.s).
@@ -185,7 +186,7 @@ start:
 	HASHF(R9, R12)
 	MOVL (DI)(R11*4), R13
 	JMP  inner
-	PCALIGN $64
+	ALIGN(64)
 
 inner:
 	// current0 = idx(ip0); hashTable[hash0] = current0

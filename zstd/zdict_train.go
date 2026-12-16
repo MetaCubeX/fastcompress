@@ -435,7 +435,7 @@ func (t *trainSearch) run(cands []CoverParams, workerMemory uint64, newWorker fu
 	n := min(trainWorkers(workerMemory), len(cands))
 	work := make(chan trainCandidate)
 	var wg sync.WaitGroup
-	for range n {
+	for i := 0; i < n; i++ {
 		try := newWorker()
 		wg.Add(1)
 		go func() {

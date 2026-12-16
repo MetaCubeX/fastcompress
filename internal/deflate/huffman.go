@@ -211,7 +211,7 @@ func sortSymbols(numSyms uint32, freqs []uint32, lens []uint8, symout []uint32,
 		if f[0]|f[1]|f[2]|f[3]|f[4]|f[5]|f[6]|f[7] == 0 {
 			continue
 		}
-		for j := range uint32(8) {
+		for j := uint32(0); j < uint32(8); j++ {
 			used[numUsedSyms] = uint16(sym + j)
 			numUsedSyms += b2u(f[j] != 0)
 		}
@@ -713,7 +713,7 @@ func (c *Compressor) computeFullLenCodewords(codes *deflateCodes) {
 	// values: each slot's lengths base..next base-1 share the codeword
 	// and length of the slot's litlen symbol, and the extra bits value is
 	// the length minus base.
-	for slot := range uint32(len(deflateLengthSlotBase)) {
+	for slot := uint32(0); slot < uint32(len(deflateLengthSlotBase)); slot++ {
 		litlenSym := deflateFirstLenSym + slot
 		codeword := codes.codewords.litlen[litlenSym]
 		cwLen := codes.lens[litlenSym]

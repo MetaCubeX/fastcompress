@@ -12,7 +12,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"hash/crc32"
-	"math/rand/v2"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 const (
@@ -142,7 +143,7 @@ func tsEmitLiteral(dst, lit []byte, r *rand.Rand) []byte {
 			}
 			nb += r.IntN(5 - nb) // sometimes wider
 			dst = append(dst, byte((59+nb)<<2))
-			for k := range nb {
+			for k := 0; k < nb; k++ {
 				dst = append(dst, byte(v>>(8*k)))
 			}
 		}
@@ -265,7 +266,7 @@ func tsDecodeBlock(src []byte) ([]byte, error) {
 					return nil, errTSCorrupt
 				}
 				l = 0
-				for j := range nb {
+				for j := 0; j < nb; j++ {
 					l |= uint64(src[j]) << (8 * j)
 				}
 				src = src[nb:]
@@ -299,7 +300,7 @@ func tsDecodeBlock(src []byte) ([]byte, error) {
 		if off == 0 || off > uint64(len(dst)) || l > v-uint64(len(dst)) {
 			return nil, errTSCorrupt
 		}
-		for range l {
+		for i := uint64(0); i < l; i++ {
 			dst = append(dst, dst[uint64(len(dst))-off])
 		}
 	}

@@ -4,10 +4,11 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"testing"
 	"unsafe"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestOptAsmParamsLayout checks the offsets zstd_opt_amd64.s uses for
@@ -74,7 +75,7 @@ func TestOptAsmEquiv(t *testing.T) {
 			chunk := text[r.IntN(len(text)):]
 			src = append(src, chunk[:min(len(chunk), r.IntN(3000))]...)
 		}
-		for range r.IntN(400) {
+		for n := r.IntN(400); n > 0; n-- {
 			src = append(src, byte(r.Uint32()))
 		}
 		n := 3 + r.IntN(64)
@@ -88,7 +89,7 @@ func TestOptAsmEquiv(t *testing.T) {
 		if r.IntN(3) == 0 {
 			dist = 1 + r.IntN(len(src))
 		}
-		for range n {
+		for i := 0; i < n; i++ {
 			src = append(src, src[len(src)-dist])
 		}
 	}
@@ -139,7 +140,7 @@ func TestOptAsmEquiv(t *testing.T) {
 			runs := msAsm.asmLoopRuns
 			useOptAsm = true
 			litAsm := compressBlockBtopt(msAsm, &ssAsm, &repAsm, blk, uint32(pos)+baseIdx)
-			if litGo != litAsm || repGo != repAsm || !slices.Equal(ssGo.sequences, ssAsm.sequences) ||
+			if litGo != litAsm || repGo != repAsm || !compat.Equal(ssGo.sequences, ssAsm.sequences) ||
 				!bytes.Equal(ssGo.literals, ssAsm.literals) || ssGo.longLengthType != ssAsm.longLengthType ||
 				ssGo.longLengthPos != ssAsm.longLengthPos {
 				t.Fatalf("mls %d %+v block [%d, %d): asm differs from Go (%d vs %d sequences)",
@@ -147,8 +148,8 @@ func TestOptAsmEquiv(t *testing.T) {
 			}
 			if msGo.opt.litFreq != msAsm.opt.litFreq || msGo.opt.offCodeFreq != msAsm.opt.offCodeFreq ||
 				msGo.opt.litLengthFreq != msAsm.opt.litLengthFreq || msGo.opt.matchLengthFreq != msAsm.opt.matchLengthFreq ||
-				!slices.Equal(msAsm.hashTable, msGo.hashTable) || !slices.Equal(msAsm.chainTable, msGo.chainTable) ||
-				msAsm.nextToUpdate != msGo.nextToUpdate || !slices.Equal(msAsm.hashTable3, msGo.hashTable3) ||
+				!compat.Equal(msAsm.hashTable, msGo.hashTable) || !compat.Equal(msAsm.chainTable, msGo.chainTable) ||
+				msAsm.nextToUpdate != msGo.nextToUpdate || !compat.Equal(msAsm.hashTable3, msGo.hashTable3) ||
 				msAsm.nextToUpdate3 != msGo.nextToUpdate3 {
 				t.Fatalf("mls %d block [%d, %d): the statistics or tables differ from Go's", mls, pos, pos+n)
 			}
@@ -175,7 +176,7 @@ func TestOptAsmOptNumBound(t *testing.T) {
 	for len(src) < 1<<20 {
 		if r.IntN(50) == 0 && len(src) > 5000 {
 			d := 1 + r.IntN(len(src)-1)
-			for range 4 + r.IntN(5000) {
+			for n := 4 + r.IntN(5000); n > 0; n-- {
 				src = append(src, src[len(src)-d])
 			}
 			continue
@@ -220,7 +221,7 @@ func TestOptAsmOptNumBound(t *testing.T) {
 					return padded{ms, pt, mt}
 				}
 				check := func(c padded, which string, pos int) {
-					for i := range pad {
+					for i := 0; i < pad; i++ {
 						for _, j := range []int{i, pad + optSize + i} {
 							if c.price[j] != sentinel || c.match[j] != (optMatch{0xdeadbeef, 0xdeadbeef}) {
 								t.Fatalf("%+v block at %d: %s wrote the sentinel at table index %d", cp, pos, which, j-pad)
@@ -247,7 +248,7 @@ func TestOptAsmOptNumBound(t *testing.T) {
 					litAsm := compressBlockBtopt(pa.ms, &ssAsm, &repAsm, blk, uint32(pos)+baseIdx)
 					check(pa, "the assembly", pos)
 					check(pg, "the Go loop", pos)
-					if litGo != litAsm || repGo != repAsm || !slices.Equal(ssGo.sequences, ssAsm.sequences) || !bytes.Equal(ssGo.literals, ssAsm.literals) {
+					if litGo != litAsm || repGo != repAsm || !compat.Equal(ssGo.sequences, ssAsm.sequences) || !bytes.Equal(ssGo.literals, ssAsm.literals) {
 						t.Fatalf("%+v block at %d: asm differs from Go", cp, pos)
 					}
 					if pa.ms.asmLoopRuns == runs {

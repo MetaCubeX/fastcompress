@@ -522,7 +522,7 @@ func (f *framer) read() error {
 		f.buf = f.buf[:copy(f.buf, f.buf[f.pos:])]
 		f.pos = 0
 	}
-	for range 100 {
+	for i := 0; i < 100; i++ {
 		select {
 		case <-f.p.done:
 			return io.ErrNoProgress // (not delivered: the pipeline stops)
@@ -642,7 +642,7 @@ func (f *framer) cut() *blockUnit {
 			f.stage = fsFrame
 			return f.cut()
 		}
-		n := int(min(f.remain, uint64(len(in)), dStreamInSize))
+		n := int(min(min(f.remain, uint64(len(in))), dStreamInSize))
 		f.remain -= uint64(n)
 		return plain(n)
 	}

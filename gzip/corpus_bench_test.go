@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"sort"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // BenchmarkCorpusBuckets compresses every file of each bucket directory
@@ -45,13 +47,14 @@ func BenchmarkCorpusBuckets(b *testing.B) {
 			}
 			largest := 0
 			for _, f := range files {
-				largest = max(largest, len(f))
+				largest = compat.Max(largest, len(f))
 			}
 			dst := make([]byte, c.CompressBound(largest))
 			b.Run(fmt.Sprintf("%s/L%d/Compress", filepath.Base(dir), level), func(b *testing.B) {
 				b.SetBytes(int64(total))
 				out := 0
-				for b.Loop() {
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
 					out = 0
 					for _, f := range files {
 						n, err := c.Compress(dst, f)
@@ -67,7 +70,8 @@ func BenchmarkCorpusBuckets(b *testing.B) {
 				b.SetBytes(int64(total))
 				out := 0
 				buf := make([]byte, 0, c.CompressBound(largest))
-				for b.Loop() {
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
 					out = 0
 					for _, f := range files {
 						r, err := c.AppendCompress(buf[:0], f)

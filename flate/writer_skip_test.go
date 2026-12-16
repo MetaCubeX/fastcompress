@@ -7,13 +7,14 @@ package flate_test
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	pkg "github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // skipSetter is the incompressible-data shortcut's methods, which the
@@ -97,7 +98,7 @@ func TestWriterSkipIncompressible(t *testing.T) {
 			t.Fatalf("level %d: Reset turned the shortcut off", level)
 		}
 		for p := 0; p < len(data); {
-			k := min(len(data)-p, 1+p%7)
+			k := compat.Min(len(data)-p, 1+p%7)
 			if n, err := z.Write(data[p : p+k]); n != k || err != nil {
 				t.Fatalf("level %d: Write = %d, %v", level, n, err)
 			}

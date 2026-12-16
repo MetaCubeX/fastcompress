@@ -15,7 +15,6 @@ import (
 	"go/parser"
 	"go/token"
 	"math"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -26,6 +25,8 @@ import (
 	"testing"
 
 	pkg "github.com/vahid-sohrabloo/fastcompress/gzip"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
@@ -149,7 +150,7 @@ type ldRes struct {
 	out             []byte
 }
 
-func ldCost(r ldReq) int { return len(r.in) + min(r.outSize, 1032*len(r.in)+64) }
+func ldCost(r ldReq) int { return len(r.in) + compat.Min(r.outSize, 1032*len(r.in)+64) }
 
 // ldDecompress runs reqs through `ldref decompress-batch -format ldFormat`.
 func ldDecompress(t testing.TB, reqs []ldReq) []ldRes {
@@ -258,7 +259,7 @@ func compressInputs(t *testing.T, level int) []input {
 			if level >= 10 {
 				n = 256 << 10
 			}
-			data = data[:min(n, len(data))]
+			data = data[:compat.Min(n, len(data))]
 		}
 		in = append(in, input{"silesia/" + f.Name, data})
 	}
@@ -959,7 +960,7 @@ func TestAppendDecompressExactResult(t *testing.T) {
 	for _, n := range []int{0, 100, 1000, 64 << 10, 200 << 10} {
 		data := make([]byte, 0, n)
 		for len(data) < n {
-			data = append(data, text[:min(len(text), 512)]...)
+			data = append(data, text[:compat.Min(len(text), 512)]...)
 			data = append(data, byte(rnd.Uint32()), byte(rnd.Uint32()))
 		}
 		data = data[:n]
@@ -1027,6 +1028,7 @@ func TestConcurrentInstances(t *testing.T) {
 	var wg sync.WaitGroup
 	errs := make(chan error, len(levels))
 	for g, level := range levels {
+		g, level := g, level
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

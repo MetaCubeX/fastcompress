@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
@@ -307,6 +307,7 @@ func TestDeflateAsmEquiv(t *testing.T) {
 		withDeflateAsm(on, func() {
 			t.Run(name, func(t *testing.T) {
 				for _, c := range tests {
+					c := c
 					t.Run(c.name, func(t *testing.T) {
 						parallelCase(t)
 						c.fn(t)
@@ -567,7 +568,8 @@ func BenchmarkDecompressFastloop(b *testing.B) {
 				dst := make([]byte, len(data))
 				b.SetBytes(int64(len(data)))
 				withDeflateAsm(on, func() {
-					for b.Loop() {
+					b.ResetTimer()
+					for i := 0; i < b.N; i++ {
 						if _, err := d.Decompress(dst, comp); err != nil {
 							b.Fatal(err)
 						}

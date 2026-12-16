@@ -5,10 +5,10 @@ import (
 	"encoding/binary"
 	"errors"
 	"io"
-	"math/rand/v2"
 	"runtime"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -471,7 +471,7 @@ func TestSnappyRawFallbackKeepsTables(t *testing.T) {
 	d := newTestDecoder(t, WithDecoderConcurrency(1))
 	var r SnappyConverter
 	raw := 0
-	for trial := range 600 {
+	for trial := 0; trial < 600; trial++ {
 		rng := rand.New(rand.NewPCG(uint64(trial), 77))
 		q := 0.01 + 0.04*rng.Float64()
 		alpha := 230 + rng.IntN(26)

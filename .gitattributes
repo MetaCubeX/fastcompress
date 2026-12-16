@@ -1,0 +1,5 @@
+# These tests compare source markers and generated text byte for byte.
+internal/deflate/decompress_generic.go text eol=lf
+internal/deflate/decompress_stream.go text eol=lf
+zstd/testdata/decode/malicious/MANIFEST.txt text eol=lf
+zstd/testdata/fuzz/** text eol=lf

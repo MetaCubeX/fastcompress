@@ -2,9 +2,9 @@ package deflate
 
 import (
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -84,11 +84,11 @@ func FuzzMakeHuffmanCode(f *testing.F) {
 	f.Add(fuzzEncodeFreqs(hRec{hkLitlen, append(fibFreqs(25), ones(263)...)}))
 	f.Add(fuzzEncodeFreqs(hRec{hkOffset, fillU32(32, 0x80000000)}))
 	r := rand.New(rand.NewPCG(21, 200))
-	for i := range 24 {
+	for i := 0; i < 24; i++ {
 		kind := i % 3
 		f.Add(fuzzEncodeFreqs(hRec{kind, genFreqs(r, genN(r, kind))}))
 	}
-	for range 4 {
+	for i := 0; i < 4; i++ {
 		f.Add(fuzzEncodeFreqs(genPair(r)))
 	}
 	f.Add([]byte{3 | 3<<2})

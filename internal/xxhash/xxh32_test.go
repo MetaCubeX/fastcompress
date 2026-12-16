@@ -2,10 +2,11 @@ package xxhash
 
 import (
 	"fmt"
-	"math/rand/v2"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -26,7 +27,7 @@ func TestSum32Cref(t *testing.T) {
 				var d Digest32
 				d.Reset(seed)
 				for i := 0; i < n; i += step {
-					d.Write(buf[i:min(i+step, n)])
+					d.Write(buf[i:compat.Min(i+step, n)])
 				}
 				if got := fmt.Sprintf("%08x", d.Sum32()); got != want {
 					t.Errorf("Digest32(%d bytes, %d, step %d) = %s, C %s", n, seed, step, got, want)

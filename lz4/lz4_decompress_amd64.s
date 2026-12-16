@@ -11,6 +11,7 @@
 // later output, as C's wild copies.
 
 #include "textflag.h"
+#include "../internal/compat/pcalign_amd64.h"
 
 // distance of the 8-byte chunk copy that follows the first 8 bytes of a
 // match with offset 1..7 (the smallest multiple of the offset >= 8)

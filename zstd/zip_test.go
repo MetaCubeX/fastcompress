@@ -285,7 +285,7 @@ func TestZipDecompressor(t *testing.T) {
 	// 64 entries read concurrently, through one decompressor (one pool).
 	var wg sync.WaitGroup
 	errs := make(chan error, 64)
-	for i := range 64 {
+	for i := 0; i < 64; i++ {
 		f := zr.File[i%len(zr.File)]
 		wg.Add(1)
 		go func() {
@@ -381,7 +381,7 @@ func TestZipDecompressorOptions(t *testing.T) {
 	// An option error surfaces on the first Read.
 	_, wantErr := NewReader(nil, WithDecoderMaxMemory(0))
 	r := ZipDecompressor(WithDecoderMaxMemory(0))(bytes.NewReader(zipWindowFrame(10, 0)))
-	for range 2 {
+	for i := 0; i < 2; i++ {
 		if _, err := r.Read(make([]byte, 10)); wantErr == nil || err == nil || err.Error() != wantErr.Error() {
 			t.Fatalf("bad option: Read error %v, want %v", err, wantErr)
 		}
@@ -503,7 +503,7 @@ func TestZipDecompressorIdle(t *testing.T) {
 	for k, dec := range decs {
 		var rs []io.ReadCloser
 		var ds []*Decoder
-		for i := range zipPoolSize {
+		for i := 0; i < zipPoolSize; i++ {
 			r := dec(bytes.NewReader(frame.Bytes()))
 			rs = append(rs, r)
 			d := r.(*zipReader).dec

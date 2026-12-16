@@ -5,10 +5,11 @@ import (
 	stdflate "compress/flate"
 	"errors"
 	"io"
-	"math/rand/v2"
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // A preset dictionary (only its last 32 KiB) is referenced and the stream
@@ -16,14 +17,14 @@ import (
 func TestWriterDict(t *testing.T) {
 	for _, dl := range []int{0, 1, 1000, 32768, 50000} {
 		dict := streamData(uint64(dl), dl)
-		data := append(bytes.Clone(dict[max(0, dl-20000):]), streamData(5, 50000)...)
+		data := append(bytes.Clone(dict[compat.Max(0, dl-20000):]), streamData(5, 50000)...)
 		for _, level := range []int{flate.HuffmanOnly, 0, 1, 6, 12} {
 			var b bytes.Buffer
 			z, err := flate.NewWriterDict(&b, level, dict)
 			if err != nil {
 				t.Fatal(err)
 			}
-			for round := range 2 {
+			for round := 0; round < 2; round++ {
 				b.Reset()
 				z.Reset(&b)
 				z.Write(data)

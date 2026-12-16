@@ -34,6 +34,7 @@ import (
 	"runtime/pprof"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/zstd"
 )
 
@@ -105,7 +106,7 @@ func run(decode bool, level, block, iters int, secs float64, cpuprofile string, 
 	dst := make([]byte, 0, enc.MaxEncodedSize(block))
 	pass := func() (csize int) {
 		for off := 0; off < len(src); off += block {
-			end := min(off+block, len(src))
+			end := compat.Min(off+block, len(src))
 			csize += len(enc.EncodeAll(src[off:end], dst[:0]))
 		}
 		return csize
@@ -117,7 +118,7 @@ func run(decode bool, level, block, iters int, secs float64, cpuprofile string, 
 	} else {
 		frames := make([][]byte, 0, (len(src)+block-1)/block)
 		for off := 0; off < len(src); off += block {
-			frames = append(frames, enc.EncodeAll(src[off:min(off+block, len(src))], nil))
+			frames = append(frames, enc.EncodeAll(src[off:compat.Min(off+block, len(src))], nil))
 			csize += len(frames[len(frames)-1])
 		}
 		dec, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1))
@@ -131,7 +132,7 @@ func run(decode bool, level, block, iters int, secs float64, cpuprofile string, 
 			if err != nil {
 				return fmt.Errorf("block %d: %w", i, err)
 			}
-			if !bytes.Equal(got, src[i*block:min((i+1)*block, len(src))]) {
+			if !bytes.Equal(got, src[i*block:compat.Min((i+1)*block, len(src))]) {
 				return fmt.Errorf("block %d: decoded output differs from the input", i)
 			}
 		}
@@ -170,7 +171,7 @@ func run(decode bool, level, block, iters int, secs float64, cpuprofile string, 
 		spent += d
 		perPass := d / time.Duration(nbLoops)
 		if d > runBudget/50 {
-			nbLoops = int(runBudget/min(best, perPass)) + 1
+			nbLoops = int(runBudget/compat.Min(best, perPass)) + 1
 		} else {
 			nbLoops *= 10
 		}
@@ -178,7 +179,7 @@ func run(decode bool, level, block, iters int, secs float64, cpuprofile string, 
 			continue
 		}
 		counted++
-		best = min(best, perPass)
+		best = compat.Min(best, perPass)
 	}
 	ratio := float64(len(src)) / float64(csize)
 	// C: benchzstd.c:BMK_benchMemAdvancedNoAlloc — ratio digits are 3, 2 or 1 below 10, 100, else.

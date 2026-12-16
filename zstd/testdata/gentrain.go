@@ -11,38 +11,47 @@ package main
 
 import (
 	"fmt"
-	"math/rand/v2"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
+
+	pcg "github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
+
+// math/rand.Zipf draws Float64 values by dividing Int63 by 2^63.
+// Supply the same 53 random bits as the PCG stream used by math/rand/v2.
+type zipfSource struct{ r *pcg.Rand }
+
+func (s zipfSource) Int63() int64 { return int64(s.r.Float64() * (1 << 63)) }
+func (zipfSource) Seed(int64)     { panic("the shared PCG is already seeded") }
 
 func main() {
 	if len(os.Args) != 2 {
 		fmt.Fprintln(os.Stderr, "usage: go run gentrain.go DIR")
 		os.Exit(2)
 	}
-	r := rand.New(rand.NewPCG(2026, 11))
+	r := pcg.New(pcg.NewPCG(2026, 11))
 	syll := []string{"ka", "lo", "mi", "ne", "ru", "sa", "te", "vi", "zo", "pa", "qu", "ex", "an", "or", "il", "um", "dr", "st", "th", "ch"}
 	words := make([]string, 1500)
 	for i := range words {
 		var b strings.Builder
-		for range 1 + r.IntN(3) {
+		for n := 1 + r.IntN(3); n > 0; n-- {
 			b.WriteString(syll[r.IntN(len(syll))])
 		}
 		words[i] = b.String()
 	}
-	zipf := rand.NewZipf(r, 1.1, 2, uint64(len(words)-1))
+	zipf := rand.NewZipf(rand.New(zipfSource{r}), 1.1, 2, uint64(len(words)-1))
 	word := func() string { return words[zipf.Uint64()] }
 	levels := []string{"INFO", "INFO", "INFO", "WARN", "DEBUG", "ERROR"}
 
-	for i := range 200 {
+	for i := 0; i < 200; i++ {
 		var b strings.Builder
 		for b.Len() < 4096 {
 			switch i % 4 {
 			case 0: // prose
 				n := 6 + r.IntN(14)
-				for j := range n {
+				for j := 0; j < n; j++ {
 					w := word()
 					if j == 0 {
 						w = strings.ToUpper(w[:1]) + w[1:]
@@ -65,7 +74,7 @@ func main() {
 					r.IntN(1000000), word(), word(), r.IntN(2) == 0, r.Float64()*100, word(), word(), word(), r.IntN(64))
 			case 3: // configuration
 				fmt.Fprintf(&b, "[%s.%s]\n", word(), word())
-				for range 2 + r.IntN(5) {
+				for n := 2 + r.IntN(5); n > 0; n-- {
 					switch r.IntN(3) {
 					case 0:
 						fmt.Fprintf(&b, "%s_%s = %d\n", word(), word(), r.IntN(65536))

@@ -10,6 +10,7 @@
 // at a time over exactly the byte ranges of the Go loop's 8-byte words.
 
 #include "textflag.h"
+#include "../compat/pcalign_amd64.h"
 
 // Registers: BX bitbuf, R8 bitsleft (only the low byte is meaningful, as in
 // C), SI in_next, DI out_next, DX entry, BP saved_bitbuf, R9 litlen table,
@@ -164,7 +165,7 @@ tablebitsOK:
 	REFILL(AX)
 	PRELOAD_LITLEN
 
-	PCALIGN $64
+	ALIGN(64)
 
 loop:
 	// Consume the bits of the litlen entry, saving bitbuf for the extra
@@ -287,7 +288,7 @@ offsetEntry:
 	WORD(R15)
 	JMP copySmall
 
-	PCALIGN $16
+	ALIGN(16)
 
 copySmall:
 	WORD(R15)
@@ -296,7 +297,7 @@ copySmall:
 	JCS  copySmall
 	JMP  cond
 
-	PCALIGN $16
+	ALIGN(16)
 
 copy16:
 	// offset >= 16: 40-byte rounds as 16 + 16 + 8 bytes (the Go loop's 5
@@ -313,7 +314,7 @@ copy16:
 	JCS   copy16
 	JMP   cond
 
-	PCALIGN $16
+	ALIGN(16)
 
 copy8:
 	// 8 <= offset < 16: five words per round, the first unconditionally.
@@ -336,7 +337,7 @@ copy1:
 	PUNPCKLQDQ X0, X0
 	JMP        copy1Loop
 
-	PCALIGN $16
+	ALIGN(16)
 
 copy1Loop:
 	MOVOU X0, (AX)

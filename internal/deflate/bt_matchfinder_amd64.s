@@ -35,6 +35,7 @@
 //   CX  matchptr           R12 scratch (lz_extend word, bytes)
 
 #include "textflag.h"
+#include "../compat/pcalign_amd64.h"
 
 // nearOptimalState byte offsets (asserted in bt_matchfinder_amd64.go): the
 // matchfinder's hash4_tab and child_tab, match_cache[0] and
@@ -300,7 +301,7 @@ bwalk:
 	XORL DX, DX               // best_gt_len
 	XORL R11, R11             // len
 	MOVL depth-80(SP), BP
-	PCALIGN $32
+	ALIGN(32)
 
 bnode:
 	LEAQ    (R13)(AX*1), CX   // matchptr
@@ -419,7 +420,7 @@ swalk:
 	XORL R11, R11
 	MOVL depth-80(SP), BP
 	MOVL nicelen-76(SP), R10
-	PCALIGN $32
+	ALIGN(32)
 
 snode:
 	LEAQ    (R13)(AX*1), CX

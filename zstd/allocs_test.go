@@ -77,7 +77,7 @@ func TestPipelinedStreamAllocs(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				for range 5 {
+				for i := 0; i < 5; i++ {
 					run()
 				}
 				if a := testing.AllocsPerRun(10, run); a >= 1 {
@@ -166,7 +166,7 @@ func TestStreamAllocs(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			for range 3 {
+			for i := 0; i < 3; i++ {
 				run()
 			}
 			if m == "WriteTo" && d.s.out != nil {
@@ -215,7 +215,7 @@ func TestConcurrentBlocksAllocs(t *testing.T) {
 			}
 		}},
 	} {
-		for range 20 {
+		for i := 0; i < 20; i++ {
 			c.run()
 		}
 		if a := testing.AllocsPerRun(10, c.run); a >= 1 {

@@ -60,6 +60,7 @@
 // 1-9% faster, the MOVWLZX walk loads another 0-8% (T17.1).
 
 #include "textflag.h"
+#include "../compat/pcalign_amd64.h"
 
 // struct hcMatchfinder byte offsets (asserted in hc_matchfinder_amd64.go).
 #define HASH4_OFF 65536
@@ -158,7 +159,7 @@ ns: \
 c4: \
 	CMPQ AX, R15; \
 	JLE  ot; \
-	PCALIGN $32; \
+	ALIGN(32); \
 l4: \
 	MOVWQSX AX, DX; \
 	ADDQ    R13, DX; \
@@ -179,7 +180,7 @@ hv: \
 	MOVL (BX), SI; \
 nb: \
 	MOVL -3(BX)(R10*1), R14; \
-	PCALIGN $32; \
+	ALIGN(32); \
 l5: \
 	MOVWQSX AX, DX; \
 	ADDQ    R13, DX; \
@@ -333,7 +334,7 @@ ns: \
 c4: \
 	CMPQ AX, R15; \
 	JLE  ot; \
-	PCALIGN $32; \
+	ALIGN(32); \
 l4: \
 	MOVWQSX AX, DX; \
 	ADDQ    R13, DX; \
@@ -354,7 +355,7 @@ hv: \
 	MOVL (BX), SI; \
 nb: \
 	MOVL -3(BX)(R10*1), R14; \
-	PCALIGN $32; \
+	ALIGN(32); \
 l5: \
 	MOVWQSX AX, DX; \
 	ADDQ    R13, DX; \

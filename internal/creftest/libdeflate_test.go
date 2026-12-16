@@ -7,9 +7,10 @@ import (
 	"compress/zlib"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"strings"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 func ldInputs() map[string][]byte {

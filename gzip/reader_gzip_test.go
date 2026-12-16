@@ -15,6 +15,7 @@ import (
 	"time"
 
 	pkg "github.com/vahid-sohrabloo/fastcompress/gzip"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
 )
@@ -82,7 +83,7 @@ func TestReaderHeaderMatchesStdlib(t *testing.T) {
 	ins = append(ins, rawMember(0x1e, withHCRC(hdr)[10:], data)) // right FHCRC over all fields
 	var trunc [][]byte
 	for _, in := range ins {
-		for cut := 0; cut < min(len(in), 40); cut++ {
+		for cut := 0; cut < compat.Min(len(in), 40); cut++ {
 			trunc = append(trunc, in[:cut])
 		}
 	}
@@ -116,7 +117,7 @@ func TestReaderHeaderMatchesStdlib(t *testing.T) {
 func TestReaderMultistream(t *testing.T) {
 	var file, want []byte
 	var names []string
-	for i := range 4 {
+	for i := 0; i < 4; i++ {
 		d := streamData(uint64(i), 1000*i)
 		h := stdgzip.Header{Name: strings.Repeat("m", i+1)}
 		if i == 2 {
@@ -224,7 +225,7 @@ func (z *zeroMember) Read(p []byte) (int, error) {
 	for len(z.buf) == 0 {
 		switch {
 		case z.left > 0:
-			k := min(z.left, 65535)
+			k := compat.Min(z.left, 65535)
 			z.left -= k
 			final := byte(0)
 			if z.left == 0 {
@@ -311,7 +312,7 @@ func TestReaderZeroAndLaterHeader(t *testing.T) {
 // later members have a name and Extra allocates nothing once warmed up.
 func TestReaderMultistreamAllocs(t *testing.T) {
 	file := stdMember(t, stdgzip.Header{}, []byte("first "))
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		file = append(file, stdMember(t, stdgzip.Header{Name: "later", Comment: "c", Extra: []byte("x")},
 			[]byte("later "))...)
 	}

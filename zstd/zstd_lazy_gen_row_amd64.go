@@ -60,6 +60,9 @@ func main() {
 func write(name, body string, specs []spec, extra string) {
 	var out bytes.Buffer
 	out.WriteString(header)
+	if specs[0].Row {
+		out.WriteString("#include \"../internal/compat/pcalign_amd64.h\"\n")
+	}
 	out.WriteString(extra)
 	t := template.Must(template.New("").Funcs(template.FuncMap{"mul": func(a, b int) int { return a * b }}).Parse(body))
 	for _, s := range specs {
@@ -611,7 +614,7 @@ upd:
 	MOVL 0x28(SP), SI
 	MOVQ 0x20(SP), R9       // salt (p is reloaded after the loop)
 	MOVL ${{.Mask}}, DI
-	PCALIGN $16
+	ALIGN(16)
 
 updloop:
 	MOVQ  (R12), DX
@@ -764,7 +767,7 @@ havehash:
 	JEQ   insert
 	MOVL  0x28(SP), R15     // curr
 	XORL  R10, R10
-	PCALIGN $16
+	ALIGN(16)
 
 gfast:
 	XORL  AX, AX
@@ -813,7 +816,7 @@ slow:
 gslow:
 	XORL  R10, R10
 	JMP   gnext
-	PCALIGN $16
+	ALIGN(16)
 
 gtake:
 	CMPL  R14, 0x28(SP)     // idx < curr (see gfast)
@@ -876,7 +879,7 @@ insert:
 	LEAQ  -3(AX), R15
 	LEAQ  -1(AX), R14
 	JMP   cmp
-	PCALIGN $16
+	ALIGN(16)
 
 next:
 	ADDQ  $1, DX
@@ -923,7 +926,7 @@ done:
 	MOVQ  368(SP), R15
 	MOVQ  P_B, SI
 	RET
-	PCALIGN $16
+	ALIGN(16)
 
 cnt4ip:
 	MOVQ  SI, R11
@@ -936,7 +939,7 @@ cnt4:
 	JNE   cnt2
 	ADDQ  $4, R11
 	ADDQ  $4, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt2:
 	CMPQ  R11, R14
@@ -946,7 +949,7 @@ cnt2:
 	JNE   cnt1
 	ADDQ  $2, R11
 	ADDQ  $2, AX
-	PCALIGN $16
+	ALIGN(16)
 
 cnt1:
 	MOVQ  0(SP), R9
@@ -962,7 +965,7 @@ cntend:
 	MOVQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $8
+	ALIGN(8)
 
 cnt8:
 	LEAQ  8(SI), R11
@@ -1010,7 +1013,7 @@ cnt8loop:
 	ADDQ  R11, AX
 	SUBQ  SI, AX
 	JMP   counted
-	PCALIGN $16
+	ALIGN(16)
 
 skipping:
 	// lazy skipping: hash ip directly, without the cache or the row update
@@ -1023,7 +1026,7 @@ skipping:
 	XORQ  AX, R12
 	SHRQ  CX, R12
 	JMP   havehash
-	PCALIGN $16
+	ALIGN(16)
 
 cnt8next:
 	ADDQ  $8, R11
@@ -1054,7 +1057,7 @@ far:
 	MOVQ  AX, DX
 	MOVL  BP, R13
 	JMP   farin
-	PCALIGN $16
+	ALIGN(16)
 
 farloop:
 	MOVQ  Q_SALT, DX
@@ -1130,7 +1133,7 @@ farfill:
 	MOVQ  R8, 0x50(SP)
 	MOVQ  CX, R8
 	MOVL  0x2c(SP), CX
-	PCALIGN $16
+	ALIGN(16)
 
 fill:
 	MOVQ  ${{.Prime}}, DX

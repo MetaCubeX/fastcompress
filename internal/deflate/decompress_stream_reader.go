@@ -325,7 +325,7 @@ func (z *StreamReader) fill(need int) error {
 	case srcBuf:
 		return z.fillBuf()
 	}
-	for range maxEmptyReads {
+	for i := 0; i < maxEmptyReads; i++ {
 		n, err := z.r.Read(z.in[z.iend:end])
 		z.iend += n
 		if err != nil {

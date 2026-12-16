@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
 )
 
@@ -116,7 +117,7 @@ func NewWriterDict(w io.Writer, level int, dict []byte) (*Writer, error) {
 	}
 	z := &Writer{w: w, level: level, c: c}
 	if len(dict) > 0 {
-		z.dict = append([]byte(nil), dict[max(0, len(dict)-windowSize):]...)
+		z.dict = append([]byte(nil), dict[compat.Max(0, len(dict)-windowSize):]...)
 	}
 	z.Reset(w)
 	return z, nil
@@ -170,7 +171,7 @@ func (z *Writer) grow(need int) {
 	if need <= len(z.buf) {
 		return
 	}
-	nb := make([]byte, min(max(need, 2*len(z.buf), 4096), windowSize+chunkSize))
+	nb := make([]byte, compat.Min(compat.Max(compat.Max(need, 2*len(z.buf)), 4096), windowSize+chunkSize))
 	copy(nb, z.buf[:z.n])
 	z.buf = nb
 }
@@ -192,8 +193,8 @@ func (z *Writer) Write(p []byte) (int, error) {
 				return 0, err
 			}
 		}
-		z.grow(min(z.n+len(p), z.hist+chunkSize))
-		k := copy(z.buf[z.n:min(len(z.buf), z.hist+chunkSize)], p)
+		z.grow(compat.Min(z.n+len(p), z.hist+chunkSize))
+		k := copy(z.buf[z.n:compat.Min(len(z.buf), z.hist+chunkSize)], p)
 		z.n += k
 		p = p[k:]
 	}
@@ -231,7 +232,7 @@ func (z *Writer) Close() error {
 func (z *Writer) compress(final bool) error {
 	src := z.buf[z.hist:z.n]
 	if bound := z.c.CompressChunkBound(len(src)); len(z.out) < bound {
-		z.out = make([]byte, max(bound, min(2*len(z.out), z.c.CompressChunkBound(chunkSize))))
+		z.out = make([]byte, compat.Max(bound, compat.Min(2*len(z.out), z.c.CompressChunkBound(chunkSize))))
 	}
 	m := z.c.CompressChunk(z.out, z.buf[:z.hist], src, final)
 	if m == 0 {
@@ -244,7 +245,7 @@ func (z *Writer) compress(final bool) error {
 		z.err = io.ErrShortWrite
 	}
 	if !final {
-		h := min(z.n, windowSize)
+		h := compat.Min(z.n, windowSize)
 		copy(z.buf, z.buf[z.n-h:z.n])
 		z.hist, z.n = h, h
 	}

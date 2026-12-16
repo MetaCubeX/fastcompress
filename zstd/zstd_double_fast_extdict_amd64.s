@@ -1,6 +1,7 @@
 //go:build amd64 && !appengine && !noasm && !purego && gc
 
 #include "textflag.h"
+#include "../internal/compat/pcalign_amd64.h"
 
 // Frame locals (hardware SP).
 #define DBIAS 0(SP)      // d - dictBaseIdx: an extDict index's address
@@ -173,7 +174,7 @@ TEXT ·compressBlockDoubleFastExtDictAsm(SB), NOSPLIT, $144-184
 	SHLQ CX, AX
 	MOVQ AX, PRIMES
 	JMP  loop
-	PCALIGN $64
+	ALIGN(64)
 
 loop:
 	CMPQ  R8, ILIMIT

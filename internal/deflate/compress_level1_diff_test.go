@@ -3,9 +3,9 @@ package deflate
 import (
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
@@ -63,7 +63,7 @@ type l1Input struct {
 const l1BatchBytes = 48 << 20
 
 func firstByteDiff(a, b []byte) int {
-	for i := range min(len(a), len(b)) {
+	for i, n := 0, min(len(a), len(b)); i < n; i++ {
 		if a[i] != b[i] {
 			return i
 		}
@@ -95,7 +95,7 @@ func TestCompressLevel1RandomMatchLibdeflate(t *testing.T) {
 	}
 	r := rand.New(rand.NewPCG(2026, 11))
 	var in []l1Input
-	for i := range count {
+	for i := 0; i < count; i++ {
 		n := r.IntN(400001)
 		if i%8 == 0 {
 			n = r.IntN(2000)

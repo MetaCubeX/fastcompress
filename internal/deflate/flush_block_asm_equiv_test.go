@@ -3,13 +3,13 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"runtime"
 	"runtime/debug"
 	"strings"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -162,7 +162,7 @@ func wsGen(r *rand.Rand, n int) ([]byte, []wsTok) {
 			}
 			ln = min(ln, uint32(n-pos))
 			toks = append(toks, wsTok{ln, off})
-			for k := range ln {
+			for k := uint32(0); k < ln; k++ {
 				block[pos+int(k)] = byte(r.Uint32())
 			}
 			pos += int(ln)
@@ -203,7 +203,7 @@ func TestWriteSequencesAsmEquiv(t *testing.T) {
 	for n := 1; n <= 300; n++ {
 		checkWsRandom(t, e, r, n)
 	}
-	for slack := range 10 {
+	for slack := 0; slack < 10; slack++ {
 		block, toks := wsGen(r, 2000)
 		for _, static := range []bool{false, true} {
 			checkWriteSequencesAsm(t, e, block, toks, static, 3, 0, 5, r.Uint64(), slack)
@@ -213,7 +213,7 @@ func TestWriteSequencesAsmEquiv(t *testing.T) {
 	if testing.Short() {
 		rounds = 50
 	}
-	for range rounds {
+	for i := 0; i < rounds; i++ {
 		var n int
 		switch k := r.IntN(10); {
 		case k < 6:
@@ -241,14 +241,14 @@ func TestWriteSequencesAsmEquiv(t *testing.T) {
 	checkWriteSequencesAsm(t, e, make([]byte, 258*1000), mtoks, false, 0, 0, 1, 1, 0)
 	// Output buffers of 1..8 bytes beyond start: no whole-word flush up to 7;
 	// the last one takes exactly one word store ending at the page.
-	for slack := range 8 {
+	for slack := 0; slack < 8; slack++ {
 		checkWriteSequencesAsm(t, e, []byte{'a'}, []wsTok{{}}, true, 1, 0, 3, 5, slack)
 	}
 	// fastEnd computed before 1..8 header bytes advanced next: with fewer
 	// than 7 bytes beyond start next is past fastEnd at entry, so every flush
 	// is a byte flush; with more, fastEnd = len(out) - 7 > next.
 	for hdr := 1; hdr <= 8; hdr++ {
-		for slack := range 10 {
+		for slack := 0; slack < 10; slack++ {
 			checkWriteSequencesAsm(t, e, []byte("abcdef"), make([]wsTok, 6), true, 8, hdr, 2, 3, slack)
 		}
 	}

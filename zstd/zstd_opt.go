@@ -1240,10 +1240,10 @@ func compressBlockOptGeneric(ms *matchState, ss *seqStore, rep *[repNum]uint32, 
 	var offCodePrice [maxOff + 1]uint32
 	var mlCodePrice [maxML + 1]uint32
 	if dynamic {
-		for offCode := range uint32(maxOff + 1) {
+		for offCode := uint32(0); offCode < uint32(maxOff+1); offCode++ {
 			offCodePrice[offCode] = offCodePriceTerm(optStatePtr, offCode, optLevel)
 		}
-		for mlc := range uint32(maxML + 1) {
+		for mlc := uint32(0); mlc < uint32(maxML+1); mlc++ {
 			mlCodePrice[mlc] = mlCodePriceTerm(optStatePtr, mlc, optLevel)
 		}
 	}
@@ -1312,7 +1312,7 @@ func compressBlockOptGeneric(ms *matchState, ss *seqStore, rep *[repNum]uint32, 
 				opt[pos].litlen = litlen + pos
 			}
 			ll0Price := llPrice(0, optStatePtr, optLevel)
-			for matchNb := range nbMatches {
+			for matchNb := uint32(0); matchNb < nbMatches; matchNb++ {
 				offBase := matches[matchNb].off
 				end := matches[matchNb].len
 				// with dynamic statistics: getMatchPrice = offsetPrice + mlPrice
@@ -1415,7 +1415,7 @@ func compressBlockOptGeneric(ms *matchState, ss *seqStore, rep *[repNum]uint32, 
 				}
 
 				// set prices using matches found at position == cur
-				for matchNb := range nbMatches {
+				for matchNb := uint32(0); matchNb < nbMatches; matchNb++ {
 					offset := matches[matchNb].off
 					lastML := matches[matchNb].len
 					startML := minML

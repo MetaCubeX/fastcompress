@@ -2,13 +2,13 @@ package deflate
 
 import (
 	"encoding/binary"
-	"math/rand/v2"
 	"runtime"
 	"runtime/debug"
 	"strings"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -69,7 +69,7 @@ func mcpGen(e *mcpEnv, r *rand.Rand, blockLength, cb, maxMatches int, longRuns b
 		ns.optimumNodes[i].costToEnd = 0x80000000
 	}
 	cp := cb
-	for i := range blockLength {
+	for i := 0; i < blockLength; i++ {
 		maxLen := min(deflateMaxMatchLen, maxBlockLength-i)
 		k := 0
 		if maxLen >= deflateMinMatchLen && r.IntN(4) != 0 {
@@ -159,7 +159,7 @@ func TestMinCostPathAsmEquiv(t *testing.T) {
 	e := newMcpEnv(t)
 	r := rand.New(rand.NewPCG(17, 71))
 	lengths := []int{1, 2, 3, 4, 5, 7, 10, 20, 257, 258, 259, 1023, 1024, 1025, 2048, 2049, 4097, 8193}
-	for range 6 {
+	for i := 0; i < 6; i++ {
 		lengths = append(lengths, 1+r.IntN(30000))
 	}
 	if !testing.Short() {

@@ -357,7 +357,7 @@ func (s *skipState) piecesPass(in []byte, a, n int) uint32 {
 	var reps [32]int
 	s.exactRepeats(in, a, n, &reps)
 	var mask uint32
-	for i := range n {
+	for i := 0; i < n; i++ {
 		p := a + i*skipFineLen
 		if s.entropyBits(in[p:p+skipFineLen])-float64(8*reps[i]) >= skipMinRatio*8*skipFineLen {
 			mask |= 1 << i

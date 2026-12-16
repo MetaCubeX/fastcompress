@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
 
@@ -352,7 +352,7 @@ func TestCompressLevel1RoundTrip(t *testing.T) {
 	if testing.Short() {
 		nRand = 15
 	}
-	for i := range nRand {
+	for i := 0; i < nRand; i++ {
 		n := []int{52, 53, 100, 1000, 32767, 32768, 32769, 65535, 70534, 70535}[i%10] + i*997
 		cases = append(cases, deflatetest.Case{Name: fmt.Sprintf("structured/%d", i), Data: structuredInput(uint64(i), n)})
 	}

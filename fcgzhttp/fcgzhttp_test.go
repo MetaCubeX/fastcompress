@@ -199,7 +199,7 @@ func TestSmallWrites(t *testing.T) {
 func TestSameAsNewWriter(t *testing.T) {
 	for level := GzipMinLevel; level <= GzipMaxLevel; level++ {
 		want := gzipRef(t, level, payload)
-		for round := range 3 {
+		for round := 0; round < 3; round++ {
 			var got bytes.Buffer
 			w := newGzipWriter(&got, level, true)
 			w.Write(payload)
@@ -216,7 +216,7 @@ func TestSameAsNewWriter(t *testing.T) {
 			continue
 		}
 		want := zstdRef(t, level, 0, payload)
-		for round := range 3 {
+		for round := 0; round < 3; round++ {
 			var got bytes.Buffer
 			w := defaultZstd.get(&got, level)
 			w.Write(payload)
@@ -237,7 +237,7 @@ func (failWriter) Write([]byte) (int, error) { return 0, io.ErrClosedPipe }
 // A writer back in the pool after a failed or aborted stream still writes
 // the bytes of a new one.
 func TestReuseAfterErrorOrAbort(t *testing.T) {
-	for range 3 {
+	for i := 0; i < 3; i++ {
 		for _, e := range []encoder{newGzipWriter(failWriter{}, 6, true), defaultZstd.get(failWriter{}, 3)} {
 			e.Write(payload)
 			e.Flush()
@@ -1026,7 +1026,7 @@ func mustNewConfig(t *testing.T, opts ...Option) *config {
 
 func TestZstdWindow(t *testing.T) {
 	wrap := mustNew(t, ZstdWindow(128<<10), ZstdLevel(3))
-	for round := range 2 {
+	for round := 0; round < 2; round++ {
 		rec := do(wrap(textHandler), "GET", "zstd")
 		if !bytes.Equal(rec.Body.Bytes(), zstdRef(t, 3, 128<<10, payload)) {
 			t.Fatalf("round %d: output differs from zstd.NewWriter with a 128 KiB window", round)
@@ -1050,7 +1050,8 @@ func TestConcurrent(t *testing.T) {
 	}))
 	var wg sync.WaitGroup
 	errs := make(chan string, 64)
-	for i := range 32 {
+	for i := 0; i < 32; i++ {
+		i := i
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -1678,7 +1679,7 @@ func TestGzipSkipIncompressible(t *testing.T) {
 	var mixed []byte
 	mixed = append(mixed, payload...)
 	x := uint64(0x9e3779b97f4a7c15)
-	for range 200 << 10 {
+	for i := 0; i < 200<<10; i++ {
 		x ^= x << 13
 		x ^= x >> 7
 		x ^= x << 17
@@ -1704,7 +1705,7 @@ func TestGzipSkipIncompressible(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for i := range 4 {
+		for i := 0; i < 4; i++ {
 			wrap, want, name := def, on, "default"
 			if i%2 == 1 {
 				wrap, want, name = noSkip, off, "GzipSkipIncompressible(false)"

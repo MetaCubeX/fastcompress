@@ -5,14 +5,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
@@ -96,6 +96,7 @@ func firstLitType(t testing.TB, frame []byte) int {
 // spanning the dictionary/prefix boundary and first blocks reusing the
 // dictionary's Huffman table (treeless literals) must occur.
 func TestDecompressDictCref(t *testing.T) {
+	creftest.Bin(t) // The frame counters below require the C compressor.
 	names, inputs := dictInputs(t)
 	var texts []string
 	for _, n := range names {
@@ -118,7 +119,7 @@ func TestDecompressDictCref(t *testing.T) {
 			set.add(dd)
 			content := dictContent(t, dict, dc.raw)
 			in := map[string][]byte{
-				"twice": slices.Concat(content, content),
+				"twice": compat.Concat(content, content),
 				"tail":  bytes.Repeat(content[len(content)-1000:], 8),
 			}
 			for _, n := range texts {
@@ -126,6 +127,7 @@ func TestDecompressDictCref(t *testing.T) {
 			}
 			for _, lv := range []string{"1", "3", "7", "11"} {
 				for name, src := range in {
+					src := src
 					frame := creftest.Run(t, src, append([]string{"compress", "-level", lv, "-checksum", "1"}, dc.crefArgs(t)...)...)
 					frames++
 					if firstLitType(t, frame) == int(setRepeat) {
@@ -134,7 +136,7 @@ func TestDecompressDictCref(t *testing.T) {
 					t.Run(dc.file+"/L"+lv+"/"+name, func(t *testing.T) {
 						t.Parallel()
 						d := newDCtx()
-						for i := range 2 {
+						for i := 0; i < 2; i++ {
 							got, err := d.decompressMultiFrame(nil, frame, dd)
 							if err != nil || !bytes.Equal(got, src) {
 								t.Fatalf("pass %d: err %v, equal %v", i, err, bytes.Equal(got, src))
@@ -142,8 +144,8 @@ func TestDecompressDictCref(t *testing.T) {
 						}
 						s := newDCtx()
 						s.ddicts = set
-						got, err := s.decompressMultiFrame([]byte("x"), slices.Concat(frame, frame), nil)
-						if err != nil || !bytes.Equal(got, slices.Concat([]byte("x"), src, src)) {
+						got, err := s.decompressMultiFrame([]byte("x"), compat.Concat(frame, frame), nil)
+						if err != nil || !bytes.Equal(got, compat.Concat([]byte("x"), src, src)) {
 							t.Fatalf("set: err %v", err)
 						}
 					})
@@ -245,15 +247,15 @@ func dictInputsText(t *testing.T, n int) []byte {
 func manyDicts(t testing.TB, n int) (dicts, inputs [][]byte) {
 	base := readTestdata(t, "train-12k.dict")
 	r := rand.New(rand.NewPCG(10, 300))
-	for i := range n {
+	for i := 0; i < n; i++ {
 		own := make([]byte, 256)
 		for j := range own {
 			own[j] = byte(r.Uint32())
 		}
-		d := slices.Concat(base, own)
+		d := compat.Concat(base, own)
 		binary.LittleEndian.PutUint32(d[4:], uint32(1000+i))
 		dicts = append(dicts, d)
-		inputs = append(inputs, slices.Concat(own, own[:100], []byte(fmt.Sprintf("frame %d", i)), own))
+		inputs = append(inputs, compat.Concat(own, own[:100], []byte(fmt.Sprintf("frame %d", i)), own))
 	}
 	return dicts, inputs
 }
@@ -278,7 +280,7 @@ func TestDDictSetMany(t *testing.T) {
 	if len(set.table) != 2048 || set.count != n {
 		t.Fatalf("table %d slots, %d dictionaries; want 2048, %d", len(set.table), set.count, n)
 	}
-	for i := range n {
+	for i := 0; i < n; i++ {
 		if dd := set.get(uint32(1000 + i)); dd == nil || dd.dictID != uint32(1000+i) {
 			t.Fatalf("get(%d) = %v", 1000+i, dd)
 		}
@@ -296,7 +298,7 @@ func TestDDictSetMany(t *testing.T) {
 	}
 	// Replace ID 1005: same count, the new content decodes.
 	newDicts, newInputs := manyDicts(t, 400)
-	repl := slices.Clone(newDicts[399])
+	repl := compat.Clone(newDicts[399])
 	binary.LittleEndian.PutUint32(repl[4:], 1005)
 	set.add(mustDDict(t, repl, false))
 	if set.count != n {
@@ -307,7 +309,7 @@ func TestDDictSetMany(t *testing.T) {
 		t.Fatalf("replaced: err %v", err)
 	}
 	// Unknown ID.
-	unknown := slices.Clone(newDicts[350]) // ID 1350
+	unknown := compat.Clone(newDicts[350]) // ID 1350
 	frame = newTestEncoder(t, WithEncoderLevel(SpeedFastest), WithEncoderDict(unknown)).EncodeAll(newInputs[350], nil)
 	_, err = d.decompressMultiFrame(nil, frame, nil)
 	checkSentinel(t, "unknown ID", err, ErrUnknownDictionary)
@@ -363,7 +365,7 @@ func TestDDictSetProbe(t *testing.T) {
 	}
 	var absent uint32
 	for id := uint32(1); ; id++ {
-		if set.getIndex(id) == mask && !slices.Contains(ids, id) {
+		if set.getIndex(id) == mask && !compat.Contains(ids, id) {
 			absent = id
 			break
 		}
@@ -440,7 +442,7 @@ func TestDDictSetShadowID0(t *testing.T) {
 		}
 	})
 	t.Run("zstd dictionary with ID 0", func(t *testing.T) {
-		zero := slices.Clone(readTestdata(t, "train-12k.dict"))
+		zero := compat.Clone(readTestdata(t, "train-12k.dict"))
 		binary.LittleEndian.PutUint32(zero[4:], 0)
 		dd0 := mustDDict(t, zero, false)
 		if dd0.dictID != 0 || !dd0.entropyPresent {
@@ -459,8 +461,8 @@ func TestDDictSetShadowID0(t *testing.T) {
 		frame1 := newTestEncoder(t, WithEncoderLevel(SpeedFastest), WithEncoderDict(dicts[0])).EncodeAll(inputs[0], nil)
 		d := newDCtx()
 		d.ddicts = set
-		got, err := d.decompressMultiFrame(nil, slices.Concat(frame0, frame1, frame0), nil)
-		if want := slices.Concat(src, inputs[0], src); err != nil || !bytes.Equal(got, want) {
+		got, err := d.decompressMultiFrame(nil, compat.Concat(frame0, frame1, frame0), nil)
+		if want := compat.Concat(src, inputs[0], src); err != nil || !bytes.Equal(got, want) {
 			t.Fatalf("err %v, equal %v", err, bytes.Equal(got, want))
 		}
 	})
@@ -476,7 +478,7 @@ func TestInspectDictionary(t *testing.T) {
 	t12 := readTestdata(t, "train-12k.dict")
 	hdr := len(t12) - len(dictContent(t, t12, false)) // the header of both
 	reps := func(d []byte, r0, r1, r2 uint32) []byte {
-		d = slices.Clone(d)
+		d = compat.Clone(d)
 		at := hdr - 12
 		binary.LittleEndian.PutUint32(d[at:], r0)
 		binary.LittleEndian.PutUint32(d[at+4:], r1)
@@ -497,10 +499,10 @@ func TestInspectDictionary(t *testing.T) {
 		"rep 0":           reps(t12, 0, 4, 8),
 		"rep beyond":      reps(t12, 1, 4, 12156),
 		"content 1 byte":  reps(t12[:134], 1, 1, 1),
-		"huf corrupted":   slices.Concat(t12[:8], []byte{255, 255, 255}, t12[11:]),
-		"fse corrupted":   slices.Concat(t12[:70], bytes.Repeat([]byte{0xff}, 30), t12[100:]),
-		"wrong magic":     slices.Concat([]byte{0x37}, t12[1:]),
-		"id 0":            slices.Concat(t12[:4], []byte{0, 0, 0, 0}, t12[8:]),
+		"huf corrupted":   compat.Concat(t12[:8], []byte{255, 255, 255}, t12[11:]),
+		"fse corrupted":   compat.Concat(t12[:70], bytes.Repeat([]byte{0xff}, 30), t12[100:]),
+		"wrong magic":     compat.Concat([]byte{0x37}, t12[1:]),
+		"id 0":            compat.Concat(t12[:4], []byte{0, 0, 0, 0}, t12[8:]),
 		"bigrep":          bigRepDict(t, 20000, 15000),
 		"zero rep helper": zeroRep(t12),
 	}
@@ -524,12 +526,12 @@ func TestInspectDictionary(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		cases["of log 9"] = slices.Concat(t12[:huffEnd], hdr[:n], t12[huffEnd+ofSize:])
+		cases["of log 9"] = compat.Concat(t12[:huffEnd], hdr[:n], t12[huffEnd+ofSize:])
 		n, err = fse.WriteNCount(hdr[:], []int16{128, 128}, 1, 8)
 		if err != nil {
 			t.Fatal(err)
 		}
-		cases["of log 8"] = slices.Concat(t12[:huffEnd], hdr[:n], t12[huffEnd+ofSize:])
+		cases["of log 8"] = compat.Concat(t12[:huffEnd], hdr[:n], t12[huffEnd+ofSize:])
 	}
 	for i := hdr - 13; i <= hdr+1; i++ {
 		cases["cut"+strconv.Itoa(i)] = t12[:i]
@@ -615,7 +617,7 @@ func FuzzInspectDictionary(f *testing.F) {
 // the same tables and references the content after them.
 func TestDDictEntropyState(t *testing.T) {
 	train := readTestdata(t, "train.dict")
-	scratch := slices.Clone(train)
+	scratch := compat.Clone(train)
 	dd := mustDDict(t, scratch, false)
 	clear(scratch)
 	if !bytes.Equal(dd.content, train) {
@@ -690,7 +692,7 @@ search:
 	// Repcodes other than the defaults.
 	t12 := readTestdata(t, "train-12k.dict")
 	at := len(t12) - len(dictContent(t, t12, false)) - 12
-	custom := slices.Clone(t12)
+	custom := compat.Clone(t12)
 	binary.LittleEndian.PutUint32(custom[at:], 7)
 	binary.LittleEndian.PutUint32(custom[at+4:], 100)
 	binary.LittleEndian.PutUint32(custom[at+8:], 9000)
@@ -746,7 +748,7 @@ func FuzzDecodeDict(f *testing.F) {
 			}
 			e := newTestEncoder(f, WithEncoderLevel(lv), opt)
 			f.Add(s.dict, e.EncodeAll(text, nil))
-			f.Add(s.dict, e.EncodeAll(slices.Concat(s.dict[len(s.dict)-300:], text[:500]), nil))
+			f.Add(s.dict, e.EncodeAll(compat.Concat(s.dict[len(s.dict)-300:], text[:500]), nil))
 		}
 	}
 	f.Add(t12[:200], []byte{})

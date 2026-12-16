@@ -833,7 +833,7 @@ genericLoop: // C: label generic_loop
 	// input and the output space allow.
 storedBody:
 	{
-		n := min(storedLeft, inEnd-inNext, outEnd-outNext)
+		n := min(min(storedLeft, inEnd-inNext), outEnd-outNext)
 		copy(out[outNext:outNext+n], in[inNext:inNext+n]) // C: memcpy
 		inNext += n
 		outNext += n

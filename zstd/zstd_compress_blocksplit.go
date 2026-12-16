@@ -368,7 +368,7 @@ func seqStoreResolveOffCodes(dRep, cRep *[repNum]uint32, ss *seqStore, nbSeq int
 	if ss.longLengthType == lltLiteralLength {
 		longLitLenIdx = ss.longLengthPos
 	}
-	for idx := range nbSeq {
+	for idx := 0; idx < nbSeq; idx++ {
 		seq := &ss.sequences[idx]
 		ll0 := seq.litLength == 0 && uint32(idx) != longLitLenIdx
 		offBase := seq.offBase

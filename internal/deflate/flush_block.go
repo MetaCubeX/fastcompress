@@ -172,7 +172,7 @@ func (c *Compressor) flushBlock(os *outputBitstream, block []byte, sequences []d
 
 	// Account for the cost of encoding dynamic Huffman codes.
 	dynamicCost += 5 + 5 + 4 + (3 * pc.numExplicitLens)
-	for sym := range deflateNumPrecodeSyms {
+	for sym := 0; sym < deflateNumPrecodeSyms; sym++ {
 		extra := uint32(deflateExtraPrecodeBits[sym])
 		dynamicCost += pc.freqs[sym] * (extra + uint32(pc.lens[sym]))
 	}

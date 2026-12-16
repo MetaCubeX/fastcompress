@@ -13,18 +13,21 @@ Bug reports and pull requests are welcome.
 
 ## Setup
 
+Use Go 1.20 or later for the codecs. The full DEFLATE suite can exceed
+Go's default 10-minute timeout, so allow up to an hour per package.
+
     ref/fetch.sh            # clones libzstd v1.5.7, libdeflate v1.26 and lz4 v1.11.1, builds the zstd and lz4 CLIs, fetches the Silesia corpus
     make -C ref/cref        # the zstd reference driver
     make -C ref/ldref       # the libdeflate reference driver
     make -C ref/lz4ref      # the lz4 reference driver
-    go test ./...           # the comparison tests use the C reference; takes a while without -short
+    go test -timeout 60m ./...
     go test -short ./...
 
 Without `ref/cref/cref`, `ref/ldref/ldref` and `ref/lz4ref/lz4ref` the comparison tests skip (they
 fail under `CI=true`), so build all three before running the tests.
 
 The full suite is memory hungry. Cap it if your machine is small, for example
-`GOMEMLIMIT=2GiB go test -p 1 ./...`.
+`GOMEMLIMIT=2GiB go test -p 1 -timeout 60m ./...`.
 
 ## Checks before a pull request
 

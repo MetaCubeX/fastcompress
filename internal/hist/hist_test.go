@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -16,7 +17,7 @@ func naive(src []byte) (c [256]uint32, maxSym, largest uint32) {
 		if c[s] > 0 {
 			maxSym = uint32(s)
 		}
-		largest = max(largest, c[s])
+		largest = compat.Max(largest, c[s])
 	}
 	return
 }

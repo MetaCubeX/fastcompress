@@ -12,13 +12,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	pkg "github.com/vahid-sohrabloo/fastcompress/gzip"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
@@ -45,7 +46,7 @@ func streamData(seed uint64, n int) []byte {
 			b = append(b, make([]byte, r.IntN(3000))...)
 		case 2, 3:
 			if len(b) > 0 {
-				d := min(len(b), 1+r.IntN(40000))
+				d := compat.Min(len(b), 1+r.IntN(40000))
 				for k := 3 + r.IntN(300); k > 0; k-- {
 					b = append(b, b[len(b)-d])
 				}
@@ -74,7 +75,7 @@ func mustWriter(t testing.TB, w io.Writer, level int) streamWriter {
 func writeAll(t testing.TB, z streamWriter, r *rand.Rand, data []byte, maxPiece int, flushProb float64) {
 	t.Helper()
 	for len(data) > 0 {
-		k := min(len(data), r.IntN(maxPiece+1))
+		k := compat.Min(len(data), r.IntN(maxPiece+1))
 		n, err := z.Write(data[:k])
 		if n != k || err != nil {
 			t.Fatalf("Write(%d bytes) = %d, %v", k, n, err)
@@ -208,8 +209,8 @@ func TestWriterSplitInvariance(t *testing.T) {
 		// Exact chunk-sized writes.
 		var b bytes.Buffer
 		z := mustWriter(t, &b, level)
-		for p := data; len(p) > 0; p = p[min(len(p), writerChunk):] {
-			if _, err := z.Write(p[:min(len(p), writerChunk)]); err != nil {
+		for p := data; len(p) > 0; p = p[compat.Min(len(p), writerChunk):] {
+			if _, err := z.Write(p[:compat.Min(len(p), writerChunk)]); err != nil {
 				t.Fatal(err)
 			}
 		}
@@ -230,7 +231,7 @@ func TestWriterFlush(t *testing.T) {
 		r := rand.New(rand.NewPCG(uint64(level+3), 3))
 		written := 0
 		for written < len(data) {
-			k := min(len(data)-written, r.IntN(60000))
+			k := compat.Min(len(data)-written, r.IntN(60000))
 			if _, err := z.Write(data[written : written+k]); err != nil {
 				t.Fatal(err)
 			}
@@ -302,7 +303,7 @@ func TestWriterReset(t *testing.T) {
 		z.Write(a)
 		z.Flush()
 		z.Write(a[:1000]) // pending data, discarded by Reset
-		for round := range 3 {
+		for round := 0; round < 3; round++ {
 			var got bytes.Buffer
 			z.Reset(&got)
 			writeAll(t, z, rand.New(rand.NewPCG(1, 1)), bdata, 10000, 0.01)
@@ -350,7 +351,7 @@ func (shortWriter) Write(p []byte) (int, error) { return len(p) / 2, nil }
 // and by every later Write, Flush and Close; nothing more is written.
 func TestWriterStickyError(t *testing.T) {
 	data := streamData(12, 3*writerChunk)
-	for ok := range 6 {
+	for ok := 0; ok < 6; ok++ {
 		f := &failWriter{ok: ok}
 		z := mustWriter(t, f, 1)
 		var first error
@@ -410,7 +411,7 @@ func TestWriterLifecycleMatchesStdlib(t *testing.T) {
 		"WCWFC", "WC0F", "CWF0C", "CFCW", "WFC0", "0F0C", "0", "0C", "F", "FC", "CR", "CRW", "CRC", "CWRWC", "WCRF0C",
 		"R", "RC", "WRW"}
 	r := rand.New(rand.NewPCG(15, 15))
-	for range 2000 {
+	for i := 0; i < 2000; i++ {
 		var b strings.Builder
 		for k := 1 + r.IntN(7); k > 0; k-- {
 			b.WriteByte("WW0FCR"[r.IntN(6)])
@@ -502,8 +503,8 @@ func TestWriterHistoryAcrossFlush(t *testing.T) {
 	for _, level := range []int{1, 6, 12} {
 		var b bytes.Buffer
 		z := mustWriter(t, &b, level)
-		for p := x; len(p) > 0; p = p[min(len(p), 2000):] { // 10 small Flushes
-			z.Write(p[:min(len(p), 2000)])
+		for p := x; len(p) > 0; p = p[compat.Min(len(p), 2000):] { // 10 small Flushes
+			z.Write(p[:compat.Min(len(p), 2000)])
 			z.Flush()
 		}
 		z.Write([]byte("0123456789"))
@@ -541,8 +542,8 @@ func TestWriterAllocs(t *testing.T) {
 		z := mustWriter(t, io.Discard, level)
 		run := func() {
 			z.Reset(io.Discard)
-			for p := data; len(p) > 0; p = p[min(len(p), 100000):] {
-				z.Write(p[:min(len(p), 100000)])
+			for p := data; len(p) > 0; p = p[compat.Min(len(p), 100000):] {
+				z.Write(p[:compat.Min(len(p), 100000)])
 				if len(p) < 300000 {
 					z.Flush()
 				}
@@ -590,7 +591,7 @@ func FuzzWriterRoundTrip(f *testing.F) {
 func TestWriterHistoryAcrossChunks(t *testing.T) {
 	r := rand.New(rand.NewPCG(14, 14))
 	data := make([]byte, writerChunk+30000)
-	for i := range writerChunk {
+	for i := 0; i < writerChunk; i++ {
 		data[i] = byte(r.Uint32())
 	}
 	copy(data[writerChunk:], data[writerChunk-30000:writerChunk])

@@ -3,8 +3,10 @@
 package fse
 
 import (
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestBuildCTableAsmEquiv compares buildCTableAsm with the Go builder on
@@ -51,7 +53,7 @@ func TestBuildCTableAsmEquiv(t *testing.T) {
 		{
 			sum := 0
 			for _, n := range norm[:maxSym+1] {
-				sum += max(int(n), -int(n))
+				sum += compat.Max(int(n), -int(n))
 			}
 			if sum != 1<<tl {
 				t.Fatalf("case %d: NormalizeCount(tableLog %d, total %d, maxSym %d) sums to %d", i, tableLog, total, maxSym, sum)
@@ -234,7 +236,7 @@ func TestCompressWeightsAsmEquiv(t *testing.T) {
 		}
 		bound := n + n>>7 + 4 + 8
 		d := []int{1, 8, 9, r.IntN(bound + 1), bound - 1, bound, bound + 20}[r.IntN(7)]
-		d = max(d, 1)
+		d = compat.Max(d, 1)
 		for j := range bufA {
 			bufA[j], bufG[j] = 0xA5, 0xA5
 		}

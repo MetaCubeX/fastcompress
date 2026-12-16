@@ -13,13 +13,14 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"strings"
 	"testing"
 	"testing/iotest"
 
 	pkg "github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
@@ -43,7 +44,9 @@ type rdRandom struct {
 	rnd *rand.Rand
 }
 
-func (r *rdRandom) Read(p []byte) (int, error) { return r.r.Read(p[:min(len(p), 1+r.rnd.IntN(3000))]) }
+func (r *rdRandom) Read(p []byte) (int, error) {
+	return r.r.Read(p[:compat.Min(len(p), 1+r.rnd.IntN(3000))])
+}
 
 // rdZero returns (0, nil) forever.
 type rdZero struct{}
@@ -335,7 +338,7 @@ func TestReaderMutations(t *testing.T) {
 		n = 1500
 	}
 	r := rand.New(rand.NewPCG(11, 11))
-	for k := range n {
+	for k := 0; k < n; k++ {
 		in := ins[r.IntN(len(ins))]
 		m := append([]byte(nil), in...)
 		for e := 1 + r.IntN(3); e > 0; e-- {
@@ -361,7 +364,7 @@ func TestReaderMutations(t *testing.T) {
 // succeed).
 func rdCheckVsWhole(t *testing.T, name string, m []byte, src rdSource, seed uint64) {
 	t.Helper()
-	limit := max(1032*len(m)+1024, 1<<16)
+	limit := compat.Max(1032*len(m)+1024, 1<<16)
 	dst := make([]byte, limit)
 	nIn, nOut, wErr := pkg.NewDecompressor().DecompressEx(dst, m)
 	if errors.Is(wErr, pkg.ErrInsufficientSpace) {
@@ -491,7 +494,7 @@ func TestReaderLifecycleMatchesStdlib(t *testing.T) {
 		{opClose, opClose, opReadBig, opReadBig},
 	}
 	r := rand.New(rand.NewPCG(1, 1))
-	for range 300 {
+	for j := 0; j < 300; j++ {
 		ops := make([]rdOp, 1+r.IntN(12))
 		for i := range ops {
 			ops[i] = rdOp(r.IntN(int(numOps)))

@@ -1,3 +1,3 @@
 module github.com/vahid-sohrabloo/fastcompress
 
-go 1.25
+go 1.20

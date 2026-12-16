@@ -7,11 +7,11 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
-	"math/rand/v2"
 	"testing"
 	"time"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/adler32"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 

@@ -8,8 +8,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"math/bits"
-	"slices"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
 	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
@@ -717,7 +717,7 @@ func (c *cctx) compress2(dst, src []byte) ([]byte, error) {
 		putPooledOut(p)
 		return dst, err
 	}
-	dst = slices.Grow(dst, compressBound(len(src)))
+	dst = compat.Grow(dst, compressBound(len(src)))
 	if c.appliedParams.nbWorkers > 0 {
 		// C: ZSTD_compressStream2(ZSTD_e_end) delegating to zstdmt; the
 		// output buffer is the same.

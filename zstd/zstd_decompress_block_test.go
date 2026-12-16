@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"sort"
@@ -13,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
@@ -76,6 +76,7 @@ func TestDecodeSeqsCref(t *testing.T) {
 	}
 	sort.Strings(names)
 	for _, level := range []int{1, 3, 7, 11} {
+		level := level
 		for _, name := range names {
 			src := inputs[name]
 			t.Run("L"+strconv.Itoa(level)+"/"+name, func(t *testing.T) {
@@ -1213,7 +1214,7 @@ func TestExecSequenceBoundaries(t *testing.T) {
 		f := newExecFixture(rng, c.ext, prefix, 500, 0)
 		litAt := f.op + c.gap
 		if c.gap >= 0 {
-			for i := range c.ll {
+			for i := 0; i < c.ll; i++ {
 				f.out[litAt+i] = byte(rng.Uint32())
 			}
 		}
@@ -1593,7 +1594,7 @@ func refExecSeqs(lits []byte, seqs []seq) []byte {
 	for _, sq := range seqs {
 		out = append(out, lits[:sq.litLength]...)
 		lits = lits[sq.litLength:]
-		for range sq.matchLength {
+		for i := 0; i < sq.matchLength; i++ {
 			out = append(out, out[len(out)-sq.offset])
 		}
 	}

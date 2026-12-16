@@ -2,9 +2,9 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -27,7 +27,7 @@ func mixedInput(seed uint64, n, chunk int) []byte {
 				}
 			case 1:
 				v := byte(r.IntN(4) * r.IntN(4))
-				for range 1 + r.IntN(6) {
+				for n := 1 + r.IntN(6); n > 0; n-- {
 					b.WriteByte(v + byte(r.IntN(2)))
 				}
 				if r.IntN(5) == 0 && b.Len() > 64 {
@@ -39,16 +39,16 @@ func mixedInput(seed uint64, n, chunk int) []byte {
 			case 2:
 				b.WriteString("id=")
 				b.WriteString(string(rune('0' + r.IntN(10))))
-				for range 6 {
+				for i := 0; i < 6; i++ {
 					b.WriteByte(byte('0' + r.IntN(10)))
 				}
 				b.WriteString(";v=0x")
-				for range 4 {
+				for i := 0; i < 4; i++ {
 					b.WriteByte("0123456789abcdef"[r.IntN(16)])
 				}
 				b.WriteByte('\n')
 			case 3:
-				for range 16 + r.IntN(48) {
+				for n := 16 + r.IntN(48); n > 0; n-- {
 					b.WriteByte(byte(r.Uint32()))
 				}
 				if b.Len() > 4096 {
@@ -76,10 +76,10 @@ func rawSplitInput(seed uint64, n, gap, textChunk, rawChunk int) []byte {
 	for k := 0; b.Len() < n; k ^= 1 {
 		if k == 0 {
 			if lastOff > 0 {
-				for range 3 {
+				for i := 0; i < 3; i++ {
 					b.WriteByte(byte(r.Uint32()))
 				}
-				for range 2 {
+				for i := 0; i < 2; i++ {
 					p := b.Bytes()
 					b.Write(p[len(p)-lastOff : len(p)-lastOff+8])
 					b.WriteByte('x')
@@ -91,7 +91,7 @@ func rawSplitInput(seed uint64, n, gap, textChunk, rawChunk int) []byte {
 			continue
 		}
 		for end := b.Len() + rawChunk; b.Len() < end; {
-			for range gap {
+			for i := 0; i < gap; i++ {
 				b.WriteByte(byte(r.Uint32()))
 			}
 			p := b.Bytes()
@@ -214,7 +214,7 @@ func TestCompress2BlockSplitReuse(t *testing.T) {
 		if testing.Short() && len(src) > 512<<10 {
 			continue
 		}
-		for j := range 2 {
+		for j := 0; j < 2; j++ {
 			if c := cases[(i+j)%len(cases)]; c.ported(len(src)) {
 				steps = append(steps, seqStep{name, c, src})
 			}

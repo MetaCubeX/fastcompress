@@ -29,6 +29,7 @@ import (
 	"runtime/pprof"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/lz4"
 )
 
@@ -125,7 +126,7 @@ func run(o opts, secs float64, cpuprofile, path string) error {
 			if o.workers > 0 {
 				update = fc.UpdateStable // bench.c: LZ4F_srcStableUntilFlush with nbWorkers
 			}
-			n, err := update(frame[pos:], src[done:min(done+chunk, len(src))])
+			n, err := update(frame[pos:], src[done:compat.Min(done+chunk, len(src))])
 			if err != nil {
 				return 0, err
 			}
@@ -177,7 +178,7 @@ func run(o opts, secs float64, cpuprofile, path string) error {
 			nbLoops *= 100
 			continue
 		}
-		best = min(best, d/time.Duration(nbLoops))
+		best = compat.Min(best, d/time.Duration(nbLoops))
 		nbLoops = int(time.Second/best) + 1
 	}
 	fmt.Printf("%.1f %.3f\n", float64(len(src))/best.Seconds()/1e6, float64(len(src))/float64(csize))

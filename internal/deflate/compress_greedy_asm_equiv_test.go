@@ -3,10 +3,10 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -132,7 +132,7 @@ func TestGreedyLoopAsmEquiv(t *testing.T) {
 	if testing.Short() {
 		rounds = 40
 	}
-	for k := range rounds {
+	for k := 0; k < rounds; k++ {
 		var n int
 		switch k := r.IntN(10); {
 		case k < 6:
@@ -183,12 +183,12 @@ func TestGreedyLoopAsmEquiv(t *testing.T) {
 	// starts at 3 (calculate_min_match_len sees 256 literals) and the
 	// recalculation after 10000 bytes raises it (the single ones fall under
 	// its cutoff), at varying positions relative to the matches.
-	for k := range 40 {
+	for k := 0; k < 40; k++ {
 		b := make([]byte, 30000+k*37)
 		for i := range b {
 			b[i] = "ACGT"[r.IntN(4)]
 		}
-		for i := range 256 {
+		for i := 0; i < 256; i++ {
 			b[16*i+k%16] = byte(i)
 		}
 		checkGreedyAsm(t, e, 5+k%5, nil, b, true)
@@ -212,13 +212,13 @@ func TestGreedyLoopAsmEquiv(t *testing.T) {
 			maxD = 8192
 		}
 		dense := make([]byte, 0, 300000)
-		for range maxD {
+		for i := 0; i < maxD; i++ {
 			dense = append(dense, byte(r.Uint32()))
 		}
 		for len(dense) < 300000 {
 			dense = append(dense, byte(r.Uint32()))
 			d := 4 + r.IntN(maxD-4)
-			for range 3 {
+			for i := 0; i < 3; i++ {
 				dense = append(dense, dense[len(dense)-d])
 			}
 		}
@@ -250,7 +250,7 @@ func TestGreedyLoopAsmEquiv(t *testing.T) {
 				continue
 			}
 			d := 1 + sr.IntN(min(len(b), matchfinderWindowSize))
-			for range 3 + sr.IntN(30) {
+			for n := 3 + sr.IntN(30); n > 0; n-- {
 				b = append(b, b[len(b)-d])
 			}
 		}
@@ -296,7 +296,7 @@ func TestHcSkipAsmEquiv(t *testing.T) {
 	for l := 4; l <= 20; l++ {
 		copy(b, base)
 		for p := 100; p+l < n; p += 50 + l {
-			for i := range l {
+			for i := 0; i < l; i++ {
 				b[p+i] = 'z'
 			}
 		}

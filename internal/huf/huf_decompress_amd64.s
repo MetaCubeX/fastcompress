@@ -9,6 +9,7 @@
 // at C's offsets.
 
 #include "textflag.h"
+#include "../compat/pcalign_amd64.h"
 
 // fastArgs offsets (C: HUF_DecompressFastArgs; TestHUFFastArgsLayout).
 #define ARGS_IP      0
@@ -230,7 +231,7 @@ x1_compute_olimit:
 	GET_NEXT_DELT(R10, R12)
 	GET_NEXT_DELT(R11, R13)
 
-	PCALIGN $64
+	ALIGN(64)
 
 x1_loop_body:
 	// Decode 5 symbols in each of the 4 streams (20 total).
@@ -432,7 +433,7 @@ x2_compute_olimit:
 
 	MOVQ R15, 48(SP)
 
-	PCALIGN $64
+	ALIGN(64)
 
 x2_loop_body:
 	// R8 (ip0) is clobbered by X2_DECODE: keep it on the stack.

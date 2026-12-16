@@ -4,10 +4,11 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"testing"
 	"unsafe"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestRowAsmParamsLayout pins the field offsets row_lazy_*.s and hc_lazy_*.s use (P_* macros).
@@ -116,7 +117,7 @@ func TestRowAsmFinderEquiv(t *testing.T) {
 						ip++
 					}
 				}
-				if !slices.Equal(msAsm.hashTable, msGo.hashTable) || !bytes.Equal(msAsm.tagTable, msGo.tagTable) ||
+				if !compat.Equal(msAsm.hashTable, msGo.hashTable) || !bytes.Equal(msAsm.tagTable, msGo.tagTable) ||
 					msAsm.hashCache != msGo.hashCache || msAsm.nextToUpdate != msGo.nextToUpdate ||
 					msAsm.hashSaltEntropy != msGo.hashSaltEntropy {
 					t.Fatalf("rowLog %d mls %d dict %v: the tables differ from Go's", rowLog, mls, dict)

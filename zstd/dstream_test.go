@@ -6,16 +6,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -77,6 +77,7 @@ func TestDecompressStreamCref(t *testing.T) {
 		}},
 	}
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
@@ -150,7 +151,7 @@ func TestDecompressStreamHostage(t *testing.T) {
 		if e != 0 || hint != 1 || in.pos != len(frame)-1 || o.pos != len(buf) {
 			t.Fatalf("first call: err %d, hint %d, in.pos %d/%d, out %d", e, hint, in.pos, len(frame), o.pos)
 		}
-		got := slices.Clone(buf)
+		got := compat.Clone(buf)
 		if !release {
 			in.pos = len(frame) // the caller offers no input
 		}
@@ -188,7 +189,7 @@ func TestDecompressStreamHostageEndErr(t *testing.T) {
 	in := inBuffer{src: frame}
 	buf := make([]byte, 100)
 	n := 0
-	for range 100 {
+	for i := 0; i < 100; i++ {
 		o := outBuffer{dst: buf}
 		_, e := d.decompressStreamCode(&o, &in)
 		n += o.pos
@@ -343,10 +344,10 @@ func TestDecompressStreamBlockRoomCref(t *testing.T) {
 		want    dErr
 	}{
 		{"window-64KiB", 6 << 3, []malBlock{malCBlock(craftBlock(t, []byte("x"), nil), false), {typ: btRLE, size: 9999, body: []byte{'r'}}},
-			slices.Repeat([]malSeq{{ll: 4, ml: 65000, off: 1}}, 3), dErrBlockDstSizeTooSmall},
-		{"window-1MiB", malWindow1M, nil, slices.Repeat([]malSeq{{ll: 4, ml: 65000, off: 1}}, 5), dErrDecodedBlockTooLarge},
+			compat.Repeat([]malSeq{{ll: 4, ml: 65000, off: 1}}, 3), dErrBlockDstSizeTooSmall},
+		{"window-1MiB", malWindow1M, nil, compat.Repeat([]malSeq{{ll: 4, ml: 65000, off: 1}}, 5), dErrDecodedBlockTooLarge},
 	} {
-		blocks := append(c.before, malCBlock(craftBlock(t, slices.Repeat(lits, len(c.seqs)), c.seqs), true))
+		blocks := append(c.before, malCBlock(craftBlock(t, compat.Repeat(lits, len(c.seqs)), c.seqs), true))
 		frame := malFrame{hdr: malFHdr{winDesc: c.winDesc}.bytes(), blocks: blocks}.bytes()
 		if k, _ := streamCref(t, frame, nil, nil, 7, 4096); k != "reject" {
 			t.Errorf("%s: %s", c.name, k)
@@ -593,6 +594,7 @@ func TestDecompressStreamOversized(t *testing.T) {
 // flat buffer, beginning each frame with the entry's dictionary.
 func TestDecompressContinueCref(t *testing.T) {
 	for _, name := range creftest.FrameNames(t) {
+		name := name
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 			f := creftest.LoadFrame(t, name)
@@ -666,7 +668,7 @@ func streamCref(t *testing.T, data []byte, dd *ddict, cargs []string, chunk, out
 	d := newDCtx()
 	d.ddict = dd
 	got, e, last := dstreamRun(t, d, data, fixedChunks(chunk), outSize, 0)
-	args := append(slices.Clone(cargs), "-max-window-log", "29", "-chunk-size", strconv.Itoa(chunk), "-out-size", strconv.Itoa(outSize))
+	args := append(compat.Clone(cargs), "-max-window-log", "29", "-chunk-size", strconv.Itoa(chunk), "-out-size", strconv.Itoa(outSize))
 	want, cerr := creftest.DStreamCRef(t, data, args...)
 	cOK := cerr == nil || cerr.Code == -1 // accepted or incomplete
 	outcome := ""
@@ -799,7 +801,8 @@ func TestDecompressStreamErrorsCref(t *testing.T) {
 	workers := runtime.GOMAXPROCS(0)
 	var mu sync.Mutex
 	stats := map[string]int{}
-	for w := range workers {
+	for w := 0; w < workers; w++ {
+		w := w
 		t.Run(fmt.Sprint("mutations", w), func(t *testing.T) {
 			t.Parallel()
 			for i := w; i < n; i += workers {

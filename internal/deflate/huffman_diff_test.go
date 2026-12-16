@@ -4,11 +4,11 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"runtime"
-	"slices"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -89,11 +89,11 @@ func ldCodes(t testing.TB, recs []hRec) []hRes {
 	res := make([]hRes, len(recs))
 	for i, r := range recs {
 		n := len(r.freqs)
-		res[i].lens = slices.Clone(b.bytes(n))
+		res[i].lens = compat.Clone(b.bytes(n))
 		res[i].cw = b.u32s(n)
 		if r.kind == hkPair {
 			res[i].fullCW = b.u32s(deflateMaxMatchLen + 1)
-			res[i].fullL = slices.Clone(b.bytes(deflateMaxMatchLen + 1))
+			res[i].fullL = compat.Clone(b.bytes(deflateMaxMatchLen + 1))
 		}
 	}
 	b.done()
@@ -112,15 +112,15 @@ func goCodes(r hRec) hRes {
 	deflateMakeHuffmanCodes(&c.freqs, &c.codes)
 	c.computeFullLenCodewords(&c.codes)
 	return hRes{
-		lens:   slices.Clone(c.codes.lens[:]),
-		cw:     append(slices.Clone(c.codes.codewords.litlen[:]), c.codes.codewords.offset[:]...),
-		fullCW: slices.Clone(c.o.length.codewords[:]),
-		fullL:  slices.Clone(c.o.length.lens[:]),
+		lens:   compat.Clone(c.codes.lens[:]),
+		cw:     append(compat.Clone(c.codes.codewords.litlen[:]), c.codes.codewords.offset[:]...),
+		fullCW: compat.Clone(c.o.length.codewords[:]),
+		fullL:  compat.Clone(c.o.length.lens[:]),
 	}
 }
 
 func compareCodes(r hRec, g, c hRes) error {
-	if !slices.Equal(g.lens, c.lens) {
+	if !compat.Equal(g.lens, c.lens) {
 		return fmt.Errorf("lens differ:\n go %v\n  c %v", g.lens, c.lens)
 	}
 	for s := range g.cw {
@@ -181,7 +181,7 @@ func TestMakeHuffmanCodeMatchLibdeflate(t *testing.T) {
 	if testing.Short() {
 		per, pairs = 3000, 1000
 	}
-	for kind := range 3 {
+	for kind := 0; kind < 3; kind++ {
 		t.Run(hkName[kind], func(t *testing.T) {
 			r := rand.New(rand.NewPCG(2101, uint64(kind)))
 			recs := make([]hRec, per)
@@ -250,10 +250,10 @@ func ldHeader(t testing.TB, ins [][deflateNumLitlenSyms + deflateNumOffsetSyms]u
 			t.Fatalf("ldref dump-header: bad line %q: %v", line, err)
 		}
 		h.freqs = b.u32s(deflateNumPrecodeSyms)
-		h.lens = slices.Clone(b.bytes(deflateNumPrecodeSyms))
+		h.lens = compat.Clone(b.bytes(deflateNumPrecodeSyms))
 		h.cw = b.u32s(deflateNumPrecodeSyms)
 		h.items = b.u32s(int(h.nitems))
-		h.codesLens = slices.Clone(b.bytes(deflateNumLitlenSyms + deflateNumOffsetSyms))
+		h.codesLens = compat.Clone(b.bytes(deflateNumLitlenSyms + deflateNumOffsetSyms))
 	}
 	b.done()
 	return res
@@ -265,7 +265,7 @@ func compareHeader(c *Compressor, h *hdrRes) error {
 		return fmt.Errorf("go nl=%d no=%d nexp=%d nitems=%d, c nl=%d no=%d nexp=%d nitems=%d",
 			p.numLitlenSyms, p.numOffsetSyms, p.numExplicitLens, p.numItems, h.nl, h.no, h.nexp, h.nitems)
 	}
-	if !slices.Equal(p.freqs[:], h.freqs) || !slices.Equal(p.lens[:], h.lens) {
+	if !compat.Equal(p.freqs[:], h.freqs) || !compat.Equal(p.lens[:], h.lens) {
 		return fmt.Errorf("precode freqs/lens: go %v %v, c %v %v", p.freqs, p.lens, h.freqs, h.lens)
 	}
 	for s := range p.codewords {
@@ -273,10 +273,10 @@ func compareHeader(c *Compressor, h *hdrRes) error {
 			return fmt.Errorf("precode codeword %d: go %#x, c %#x", s, p.codewords[s], h.cw[s])
 		}
 	}
-	if !slices.Equal(p.items[:p.numItems], h.items) {
+	if !compat.Equal(p.items[:p.numItems], h.items) {
 		return fmt.Errorf("items: go %v, c %v", p.items[:p.numItems], h.items)
 	}
-	if !slices.Equal(c.codes.lens[:], h.codesLens) {
+	if !compat.Equal(c.codes.lens[:], h.codesLens) {
 		return fmt.Errorf("codes.lens after the call: go %v, c %v", c.codes.lens, h.codesLens)
 	}
 	return nil
@@ -356,13 +356,13 @@ func TestStaticCodesMatchLibdeflate(t *testing.T) {
 		}
 	}
 	eq("static lens", bytes.Equal(b.bytes(320), c.staticCodes.lens[:]))
-	eq("static litlen codewords", slices.Equal(b.u32s(288), c.staticCodes.codewords.litlen[:]))
-	eq("static offset codewords", slices.Equal(b.u32s(32), c.staticCodes.codewords.offset[:]))
-	eq("freqs.litlen", slices.Equal(b.u32s(288), c.freqs.litlen[:]))
-	eq("freqs.offset", slices.Equal(b.u32s(32), c.freqs.offset[:]))
-	eq("deflate_length_slot_base", slices.Equal(b.u32s(len(deflateLengthSlotBase)), deflateLengthSlotBase[:]))
+	eq("static litlen codewords", compat.Equal(b.u32s(288), c.staticCodes.codewords.litlen[:]))
+	eq("static offset codewords", compat.Equal(b.u32s(32), c.staticCodes.codewords.offset[:]))
+	eq("freqs.litlen", compat.Equal(b.u32s(288), c.freqs.litlen[:]))
+	eq("freqs.offset", compat.Equal(b.u32s(32), c.freqs.offset[:]))
+	eq("deflate_length_slot_base", compat.Equal(b.u32s(len(deflateLengthSlotBase)), deflateLengthSlotBase[:]))
 	eq("deflate_extra_length_bits", bytes.Equal(b.bytes(len(deflateExtraLengthBits)), deflateExtraLengthBits[:]))
-	eq("deflate_offset_slot_base", slices.Equal(b.u32s(len(deflateOffsetSlotBase)), deflateOffsetSlotBase[:]))
+	eq("deflate_offset_slot_base", compat.Equal(b.u32s(len(deflateOffsetSlotBase)), deflateOffsetSlotBase[:]))
 	eq("deflate_extra_offset_bits", bytes.Equal(b.bytes(len(deflateExtraOffsetBits)), deflateExtraOffsetBits[:]))
 	eq("deflate_length_slot", bytes.Equal(b.bytes(len(deflateLengthSlot)), deflateLengthSlot[:]))
 	eq("deflate_offset_slot", bytes.Equal(b.bytes(len(deflateOffsetSlot)), deflateOffsetSlot[:]))
@@ -377,7 +377,7 @@ func TestStaticCodesMatchLibdeflate(t *testing.T) {
 	}
 	c.computeFullLenCodewords(&c.staticCodes)
 	nl := deflateMaxMatchLen + 1 - deflateMinMatchLen
-	eq("static full length codewords", slices.Equal(b.u32s(nl), c.o.length.codewords[deflateMinMatchLen:]))
+	eq("static full length codewords", compat.Equal(b.u32s(nl), c.o.length.codewords[deflateMinMatchLen:]))
 	eq("static full length lens", bytes.Equal(b.bytes(nl), c.o.length.lens[deflateMinMatchLen:]))
 	b.done()
 }

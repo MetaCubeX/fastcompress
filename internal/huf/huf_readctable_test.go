@@ -1,8 +1,9 @@
 package huf
 
 import (
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestReadCTableRoundTrip reads back what WriteCTable writes: the table

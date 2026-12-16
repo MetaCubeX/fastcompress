@@ -66,7 +66,7 @@ func (s *blockSplitStats) observeMatch(length uint32) {
 // mergeNewObservations adds the new observations to the block's
 // observations and clears them. port of merge_new_observations
 func (s *blockSplitStats) mergeNewObservations() {
-	for i := range numObservationTypes {
+	for i := 0; i < numObservationTypes; i++ {
 		s.observations[i] += s.newObservations[i]
 		s.newObservations[i] = 0
 	}
@@ -87,7 +87,7 @@ func (s *blockSplitStats) doEndBlockCheck(blockLength uint32) bool {
 		// observations[i] / num_observations becomes observations[i] *
 		// num_new_observations.
 		totalDelta := uint32(0)
-		for i := range numObservationTypes {
+		for i := 0; i < numObservationTypes; i++ {
 			expected := s.observations[i] * s.numNewObservations
 			actual := s.newObservations[i] * s.numObservations
 			delta := expected - actual

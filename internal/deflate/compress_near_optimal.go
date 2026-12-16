@@ -470,7 +470,7 @@ func deflateCompressNearOptimal(c *Compressor, in []byte, os *outputBitstream) {
 				// by emptying the hash tables for more (as skipTo).
 				// (Not before inNext: after a block split rewind, the
 				// positions up to it are in the trees already.)
-				p := max(inBlockBegin, inNext, end-matchfinderWindowSize)
+				p := max(max(inBlockBegin, inNext), end-matchfinderWindowSize)
 				if p >= inNextSlide {
 					k := (p - inNextSlide) / matchfinderWindowSize
 					if k == 0 {

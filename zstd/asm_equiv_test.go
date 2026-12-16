@@ -3,11 +3,11 @@ package zstd
 import (
 	"bytes"
 	"fmt"
-	"math/rand/v2"
 	"runtime"
 	"strconv"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
@@ -185,7 +185,7 @@ func TestAsmEquivRepLongLength(t *testing.T) {
 		w := rnd(66 << 10)
 		k := rnd(40)
 		src := append(append(append([]byte{}, k...), w...), rnd(300)...)
-		for range 2 {
+		for i := 0; i < 2; i++ {
 			src = append(src, w[:30]...)
 			src = append(src, k...)
 			src = append(src, w[70:]...)
@@ -339,7 +339,7 @@ func TestAsmEquivStreamExtDict(t *testing.T) {
 		for len(src) < size { // not cap(src): an append past it makes cap grow
 			switch r.IntN(4) {
 			case 0:
-				for range 1 + r.IntN(512) {
+				for n := 1 + r.IntN(512); n > 0; n-- {
 					src = append(src, byte(r.Uint32()))
 				}
 			case 1:
@@ -435,7 +435,7 @@ func TestAsmEquivStreamExtDictHighIndex(t *testing.T) {
 	for len(src) < size { // not cap(src): an append past it makes cap grow
 		switch r.IntN(4) {
 		case 0:
-			for range 1 + r.IntN(512) {
+			for n := 1 + r.IntN(512); n > 0; n-- {
 				src = append(src, byte(r.Uint32()))
 			}
 		case 1:
@@ -548,7 +548,7 @@ func TestAsmEquivParams(t *testing.T) {
 	src := make([]byte, 0, 300<<10)
 	for len(src) < 300<<10 {
 		if r.IntN(16) == 0 {
-			for range 1024 + r.IntN(4096) {
+			for n := 1024 + r.IntN(4096); n > 0; n-- {
 				src = append(src, byte(r.Uint32()))
 			}
 		}

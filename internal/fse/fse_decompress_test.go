@@ -3,9 +3,10 @@ package fse
 import (
 	"bytes"
 	"errors"
-	"math/rand/v2"
-	"slices"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // randomNorm returns a normalized distribution over maxSymbol+1 symbols at
@@ -87,7 +88,7 @@ func TestDecompressWkspRoundTrip(t *testing.T) {
 		src := make([]byte, n)
 		for j := range src {
 			// skewed distribution so FSE compresses
-			src[j] = byte(min(r.IntN(alpha), r.IntN(alpha)))
+			src[j] = byte(compat.Min(r.IntN(alpha), r.IntN(alpha)))
 		}
 		dst := make([]byte, n+512)
 		c, err := Compress2(dst, src, 255, 6)
@@ -139,7 +140,7 @@ func TestReadNCountLongZeroRun(t *testing.T) {
 		if err != nil {
 			t.Fatalf("last symbol %d: %v", last, err)
 		}
-		if size != n || gotMax != last || gotLog != tableLog || !slices.Equal(got[:last+1], norm) {
+		if size != n || gotMax != last || gotLog != tableLog || !compat.Equal(got[:last+1], norm) {
 			t.Fatalf("last symbol %d: size %d max %d log %d, want %d %d %d", last, size, gotMax, gotLog, n, last, tableLog)
 		}
 	}

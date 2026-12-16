@@ -1,6 +1,7 @@
 //go:build amd64 && !appengine && !noasm && !purego && gc
 
 #include "textflag.h"
+#include "../internal/compat/pcalign_amd64.h"
 
 // HASHF(pos, dst): dst = (le64(b[pos:]) * (prime << mlsShift)) >> CX,
 // which is ((le64 << mlsShift) * prime) >> hShift mod 2^64 with CX = hShift.

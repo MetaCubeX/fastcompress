@@ -7,11 +7,11 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/bits"
-	"math/rand/v2"
 	"runtime"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 

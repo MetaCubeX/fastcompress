@@ -43,7 +43,7 @@ func (c *Compressor) computeTrueCost() uint32 {
 	clear(c.codes.lens[pc.numLitlenSyms:deflateNumLitlenSyms])
 
 	cost += 5 + 5 + 4 + (3 * pc.numExplicitLens)
-	for sym := range deflateNumPrecodeSyms {
+	for sym := 0; sym < deflateNumPrecodeSyms; sym++ {
 		cost += pc.freqs[sym] * (uint32(pc.lens[sym]) + uint32(deflateExtraPrecodeBits[sym]))
 	}
 
@@ -72,7 +72,7 @@ func (c *Compressor) setCostsFromCodes(lens *[deflateNumLitlenSyms + deflateNumO
 	costs := &c.pnState.costs
 
 	// Literals
-	for i := range deflateNumLiterals {
+	for i := 0; i < deflateNumLiterals; i++ {
 		bits := uint32(lens[i])
 		if bits == 0 {
 			bits = literalNostatBits
@@ -93,7 +93,7 @@ func (c *Compressor) setCostsFromCodes(lens *[deflateNumLitlenSyms + deflateNumO
 	}
 
 	// Offset slots
-	for i := range len(deflateOffsetSlotBase) {
+	for i := 0; i < len(deflateOffsetSlotBase); i++ {
 		bits := uint32(lens[lensOffsetStart+i])
 		if bits == 0 {
 			bits = offsetNostatBits
@@ -269,7 +269,7 @@ func (c *Compressor) setDefaultCosts(litCost, lenSymCost uint32) {
 	costs := &c.pnState.costs
 
 	// Literals
-	for i := range deflateNumLiterals {
+	for i := 0; i < deflateNumLiterals; i++ {
 		costs.literal[i] = litCost
 	}
 
@@ -279,7 +279,7 @@ func (c *Compressor) setDefaultCosts(litCost, lenSymCost uint32) {
 	}
 
 	// Offset slots
-	for i := range len(deflateOffsetSlotBase) {
+	for i := 0; i < len(deflateOffsetSlotBase); i++ {
 		costs.offsetSlot[i] = deflateDefaultOffsetSlotCost(i)
 	}
 }
@@ -308,7 +308,7 @@ func (c *Compressor) adjustCostsImpl(litCost, lenSymCost uint32, changeAmount in
 	costs := &c.pnState.costs
 
 	// Literals
-	for i := range deflateNumLiterals {
+	for i := 0; i < deflateNumLiterals; i++ {
 		deflateAdjustCost(&costs.literal[i], litCost, changeAmount)
 	}
 
@@ -318,7 +318,7 @@ func (c *Compressor) adjustCostsImpl(litCost, lenSymCost uint32, changeAmount in
 	}
 
 	// Offset slots
-	for i := range len(deflateOffsetSlotBase) {
+	for i := 0; i < len(deflateOffsetSlotBase); i++ {
 		deflateAdjustCost(&costs.offsetSlot[i], deflateDefaultOffsetSlotCost(i), changeAmount)
 	}
 }
@@ -334,7 +334,7 @@ func (c *Compressor) adjustCosts(litCost, lenSymCost uint32) {
 	ns := c.pnState
 	totalDelta := uint64(0)
 
-	for i := range numObservationTypes {
+	for i := 0; i < numObservationTypes; i++ {
 		prev := uint64(ns.prevObservations[i]) * uint64(c.splitStats.numObservations)
 		cur := uint64(c.splitStats.observations[i]) * uint64(ns.prevNumObservations)
 

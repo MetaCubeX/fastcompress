@@ -58,7 +58,7 @@ start:
 	// measured fastest, and it keeps the loop's layout independent of where
 	// the linker puts the function. The padding is jumped over.
 	JMP  inner
-	PCALIGN $64
+	ALIGN(64)
 	LONG $0x90909090; LONG $0x90909090; LONG $0x90909090; LONG $0x90909090
 
 inner:

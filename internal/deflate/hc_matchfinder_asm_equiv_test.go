@@ -3,10 +3,10 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -164,11 +164,11 @@ func TestHcLongestMatchAsmEquiv(t *testing.T) {
 		n = 400
 	}
 	r := rand.New(rand.NewPCG(91, 1))
-	for range n {
+	for i := 0; i < n; i++ {
 		runHcAsmScript(t, env, hcScript(r, testing.Short()))
 	}
 	for n := 0; n <= 80; n++ {
-		for k := range 3 {
+		for k := 0; k < 3; k++ {
 			data := make([]byte, n)
 			for i := range data {
 				switch k {

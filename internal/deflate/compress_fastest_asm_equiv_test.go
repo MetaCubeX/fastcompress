@@ -3,10 +3,10 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
@@ -147,7 +147,7 @@ func TestFastestLoopAsmEquiv(t *testing.T) {
 	if testing.Short() {
 		rounds = 30
 	}
-	for range rounds {
+	for i := 0; i < rounds; i++ {
 		var n int
 		switch k := r.IntN(10); {
 		case k < 6:

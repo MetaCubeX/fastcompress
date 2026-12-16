@@ -435,7 +435,9 @@ func (c *config) negotiate(fields []string) coding {
 	// q-values in thousandths; -1: not listed.
 	gz, xgz, zs, id, star := -1, -1, -1, -1, -1
 	for _, field := range fields {
-		for entry := range strings.SplitSeq(field, ",") {
+		for rest := field; rest != ""; {
+			var entry string
+			entry, rest, _ = strings.Cut(rest, ",")
 			name, params, _ := strings.Cut(entry, ";")
 			name = strings.TrimSpace(name)
 			q, ok := parseWeight(params)
@@ -489,7 +491,9 @@ func (c *config) negotiate(fields []string) coding {
 // malformed q-value.
 func parseWeight(params string) (q int, ok bool) {
 	q = 1000
-	for p := range strings.SplitSeq(params, ";") {
+	for rest := params; rest != ""; {
+		var p string
+		p, rest, _ = strings.Cut(rest, ";")
 		k, v, found := strings.Cut(p, "=")
 		if !found || !strings.EqualFold(strings.TrimSpace(k), "q") {
 			continue
@@ -519,7 +523,9 @@ func parseWeight(params string) (q int, ok bool) {
 // addVary adds Accept-Encoding to h's Vary unless Vary lists it or "*".
 func addVary(h http.Header) {
 	for _, v := range h.Values("Vary") {
-		for field := range strings.SplitSeq(v, ",") {
+		for rest := v; rest != ""; {
+			var field string
+			field, rest, _ = strings.Cut(rest, ",")
 			field = strings.TrimSpace(field)
 			if field == "*" || strings.EqualFold(field, "Accept-Encoding") {
 				return
@@ -905,7 +911,9 @@ func isTrailer(h http.Header, k string) bool {
 		return true
 	}
 	for _, v := range h["Trailer"] {
-		for name := range strings.SplitSeq(v, ",") {
+		for rest := v; rest != ""; {
+			var name string
+			name, rest, _ = strings.Cut(rest, ",")
 			if http.CanonicalHeaderKey(strings.TrimSpace(name)) == k {
 				return true
 			}

@@ -5,12 +5,12 @@ package zstd
 import (
 	"bytes"
 	"runtime"
-	"slices"
 	"sync"
 	"testing"
 	"time"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -34,7 +34,7 @@ func TestHugePagesOutput(t *testing.T) {
 		off := newTestEncoder(t, WithEncoderLevel(lv.l))
 		on := newTestEncoder(t, WithEncoderLevel(lv.l), WithHugePages(true))
 		want := off.EncodeAll(src, nil)
-		for i := range 2 { // the second call reuses the pooled context and its tables
+		for i := 0; i < 2; i++ { // the second call reuses the pooled context and its tables
 			if got := on.EncodeAll(src, nil); !bytes.Equal(got, want) {
 				t.Fatalf("level %d call %d: EncodeAll output differs with huge pages", lv.c, i)
 			}
@@ -178,10 +178,10 @@ func TestHugePagesReleased(t *testing.T) {
 	runtime.KeepAlive(c)
 	c = nil
 
-	for range 4 {
+	for i := 0; i < 4; i++ {
 		e := newTestEncoder(t, WithEncoderLevel(SpeedBestCompression), WithHugePages(true))
 		frame := e.EncodeAll(src, nil)
-		if !slices.Equal(creftest.DecodeC(t, frame), src) {
+		if !compat.Equal(creftest.DecodeC(t, frame), src) {
 			t.Fatal("round trip")
 		}
 	}

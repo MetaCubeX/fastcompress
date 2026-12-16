@@ -6,9 +6,10 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/bits"
-	"math/rand/v2"
-	"slices"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // Huffman code kinds of ldref dump-codes (kind byte) and their limits.
@@ -74,7 +75,7 @@ func optimalCost(freqs []uint32) uint64 {
 	if len(leaves) < 2 {
 		return 0
 	}
-	slices.Sort(leaves)
+	compat.Sort(leaves)
 	var nodes []uint64
 	cost := uint64(0)
 	i, j := 0, 0
@@ -145,7 +146,7 @@ func checkCodeProps(freqs []uint32, lens []uint8, cw []uint32, maxLen uint32) er
 	if kraft != 1<<deflateMaxCodewordLen {
 		return fmt.Errorf("Kraft sum %d/%d, want complete code", kraft, 1<<deflateMaxCodewordLen)
 	}
-	if want := canonicalCodewords(lens); !slices.Equal(cw, want) {
+	if want := canonicalCodewords(lens); !compat.Equal(cw, want) {
 		return fmt.Errorf("codewords not canonical:\n got %v\nwant %v", cw, want)
 	}
 	if used >= 2 && sum < 1<<numFreqBits {
@@ -224,7 +225,7 @@ func genFreqs(r *rand.Rand, n int) []uint32 {
 		s := 1 + r.IntN(3)
 		for rank, sym := range perm {
 			den := uint64(1)
-			for range s {
+			for i := 0; i < s; i++ {
 				den *= uint64(rank + 1)
 			}
 			f[sym] = uint32(uint64(k) / den)
@@ -237,7 +238,7 @@ func genFreqs(r *rand.Rand, n int) []uint32 {
 			v = v * num / den
 		}
 	case 4: // sparse: 0..4 nonzero
-		for range r.IntN(5) {
+		for count := r.IntN(5); count > 0; count-- {
 			f[r.IntN(n)] = 1 + r.Uint32N([]uint32{1, 9, 1 << 20, 1 << 31}[r.IntN(4)])
 		}
 	case 5: // Fibonacci (length limiting), optionally scaled, plus 1s / 0s
@@ -314,7 +315,7 @@ func TestMakeHuffmanCodeGolden(t *testing.T) {
 	}
 	for _, c := range cases {
 		lens, cw := goMakeCode(c.kind, c.freqs)
-		if !slices.Equal(lens, c.lens) || !slices.Equal(cw, c.cw) {
+		if !compat.Equal(lens, c.lens) || !compat.Equal(cw, c.cw) {
 			t.Errorf("%s: got lens %v cw %v, want %v %v", c.name, lens, cw, c.lens, c.cw)
 		}
 		if err := checkCodeProps(c.freqs, lens, cw, hkMaxLen[c.kind]); err != nil {
@@ -368,7 +369,7 @@ func TestMakeHuffmanCodeGolden(t *testing.T) {
 		if s := sha256.Sum256(raw); hex.EncodeToString(s[:]) != p.cwSHA {
 			t.Errorf("%s: codewords sha256 %x, want %s", p.name, s, p.cwSHA)
 		}
-		if m := slices.Max(lens); m != p.maxLen {
+		if m := compat.SliceMax(lens); m != p.maxLen {
 			t.Errorf("%s: max len %d, want %d", p.name, m, p.maxLen)
 		}
 		if err := checkCodeProps(p.freqs, lens, cw, hkMaxLen[p.kind]); err != nil {
@@ -414,7 +415,7 @@ func TestMakeHuffmanCodeLimits(t *testing.T) {
 	}
 	for kind, ns := range sizes {
 		for _, n := range ns {
-			for range 200 {
+			for i := 0; i < 200; i++ {
 				f := genFreqs(r, n)
 				lens, cw := goMakeCode(kind, f)
 				if err := checkCodeProps(f, lens, cw, hkMaxLen[kind]); err != nil {
@@ -428,8 +429,8 @@ func TestMakeHuffmanCodeLimits(t *testing.T) {
 			if err := checkCodeProps(f, lens, cw, hkMaxLen[kind]); err != nil {
 				t.Fatalf("%s n=%d fib: %v", hkName[kind], n, err)
 			}
-			if n >= 20 && uint32(slices.Max(lens)) != hkMaxLen[kind] {
-				t.Errorf("%s n=%d fib: max len %d, want the limit %d", hkName[kind], n, slices.Max(lens), hkMaxLen[kind])
+			if n >= 20 && uint32(compat.SliceMax(lens)) != hkMaxLen[kind] {
+				t.Errorf("%s n=%d fib: max len %d, want the limit %d", hkName[kind], n, compat.SliceMax(lens), hkMaxLen[kind])
 			}
 		}
 	}
@@ -447,7 +448,7 @@ func TestMakeHuffmanCodeProps(t *testing.T) {
 	}
 	var dirtyLens [deflateMaxNumSyms]uint8
 	var dirtyCW [deflateMaxNumSyms]uint32
-	for i := range iters {
+	for i := 0; i < iters; i++ {
 		kind := i % 3
 		f := genFreqs(r, genN(r, kind))
 		lens, cw := goMakeCode(kind, f)
@@ -456,7 +457,7 @@ func TestMakeHuffmanCodeProps(t *testing.T) {
 		}
 		n := len(f)
 		deflateMakeHuffmanCode(uint32(n), hkMaxLen[kind], f, dirtyLens[:n], dirtyCW[:n])
-		for s := range n {
+		for s := 0; s < n; s++ {
 			if dirtyLens[s] != lens[s] || (lens[s] != 0 && dirtyCW[s] != cw[s]) {
 				t.Fatalf("%s: reused arrays differ at sym %d", hkName[kind], s)
 			}
@@ -466,7 +467,7 @@ func TestMakeHuffmanCodeProps(t *testing.T) {
 
 func TestMakeHuffmanCodesPair(t *testing.T) {
 	r := rand.New(rand.NewPCG(21, 3))
-	for range 500 {
+	for i := 0; i < 500; i++ {
 		var freqs deflateFreqs
 		copy(freqs.litlen[:], genFreqs(r, deflateNumLitlenSyms))
 		copy(freqs.offset[:], genFreqs(r, deflateNumOffsetSyms))
@@ -474,8 +475,8 @@ func TestMakeHuffmanCodesPair(t *testing.T) {
 		deflateMakeHuffmanCodes(&freqs, &codes)
 		ll, lc := goMakeCode(hkLitlen, freqs.litlen[:])
 		ol, oc := goMakeCode(hkOffset, freqs.offset[:])
-		if !slices.Equal(codes.lens[:lensOffsetStart], ll) || !slices.Equal(codes.codewords.litlen[:], lc) ||
-			!slices.Equal(codes.lens[lensOffsetStart:], ol) || !slices.Equal(codes.codewords.offset[:], oc) {
+		if !compat.Equal(codes.lens[:lensOffsetStart], ll) || !compat.Equal(codes.codewords.litlen[:], lc) ||
+			!compat.Equal(codes.lens[lensOffsetStart:], ol) || !compat.Equal(codes.codewords.offset[:], oc) {
 			t.Fatal("deflateMakeHuffmanCodes differs from the two deflateMakeHuffmanCode calls")
 		}
 		var c Compressor
@@ -506,7 +507,7 @@ func checkFullLen(t *testing.T, c *Compressor, codes *deflateCodes) {
 				c.o.length.codewords[ln], c.o.length.lens[ln], wantCW, wantLen)
 		}
 	}
-	for ln := range deflateMinMatchLen {
+	for ln := 0; ln < deflateMinMatchLen; ln++ {
 		if c.o.length.codewords[ln] != 0 || c.o.length.lens[ln] != 0 {
 			t.Fatalf("len %d written", ln)
 		}
@@ -518,15 +519,15 @@ func checkFullLen(t *testing.T, c *Compressor, codes *deflateCodes) {
 
 func TestHeapSort(t *testing.T) {
 	r := rand.New(rand.NewPCG(21, 4))
-	for n := range 300 {
+	for n := 0; n < 300; n++ {
 		a := make([]uint32, n+2)
 		for i := range a {
 			a[i] = r.Uint32N(uint32(1 + r.IntN(1<<20)))
 		}
-		want := slices.Clone(a[1 : n+1])
-		slices.Sort(want)
+		want := compat.Clone(a[1 : n+1])
+		compat.Sort(want)
 		heapSort(a[1:], uint32(n))
-		if !slices.Equal(a[1:n+1], want) {
+		if !compat.Equal(a[1:n+1], want) {
 			t.Fatalf("n=%d: not sorted", n)
 		}
 	}
@@ -534,13 +535,13 @@ func TestHeapSort(t *testing.T) {
 
 func TestBitPrimitives(t *testing.T) {
 	r := rand.New(rand.NewPCG(21, 5))
-	for range 10000 {
+	for i := 0; i < 10000; i++ {
 		v := r.Uint64() >> r.IntN(64)
 		if v == 0 {
 			v = 1
 		}
 		hi, lo := -1, -1
-		for b := range 64 {
+		for b := 0; b < 64; b++ {
 			if v>>b&1 != 0 {
 				hi = b
 				if lo < 0 {
@@ -561,7 +562,7 @@ func TestBitPrimitives(t *testing.T) {
 	for ln := uint8(0); ln <= 16; ln++ {
 		for cw := uint32(0); cw < 1<<ln && cw < 4096; cw++ {
 			want := uint32(0)
-			for b := range ln {
+			for b := uint8(0); b < ln; b++ {
 				want |= (cw >> b & 1) << (ln - 1 - b)
 			}
 			if got := reverseCodeword(cw, ln); got != want {
@@ -621,7 +622,7 @@ func TestOffsetSlots(t *testing.T) {
 func TestStaticCodesGolden(t *testing.T) {
 	var c Compressor
 	c.initStaticCodes()
-	for s := range deflateNumLitlenSyms + deflateNumOffsetSyms {
+	for s := 0; s < deflateNumLitlenSyms+deflateNumOffsetSyms; s++ {
 		want := uint8(5)
 		switch {
 		case s < 144:
@@ -637,8 +638,8 @@ func TestStaticCodesGolden(t *testing.T) {
 			t.Fatalf("static len[%d] = %d, want %d", s, c.staticCodes.lens[s], want)
 		}
 	}
-	if !slices.Equal(c.staticCodes.codewords.litlen[:], canonicalCodewords(c.staticCodes.lens[:lensOffsetStart])) ||
-		!slices.Equal(c.staticCodes.codewords.offset[:], canonicalCodewords(c.staticCodes.lens[lensOffsetStart:])) {
+	if !compat.Equal(c.staticCodes.codewords.litlen[:], canonicalCodewords(c.staticCodes.lens[:lensOffsetStart])) ||
+		!compat.Equal(c.staticCodes.codewords.offset[:], canonicalCodewords(c.staticCodes.lens[lensOffsetStart:])) {
 		t.Fatal("static codewords are not the RFC 1951 canonical code")
 	}
 	// RFC 1951: literal 0 is 00110000 (8 bits), 144 is 110010000, 256 is
@@ -649,12 +650,12 @@ func TestStaticCodesGolden(t *testing.T) {
 			t.Fatalf("static codeword %d = %#x", e.sym, got)
 		}
 	}
-	for s := range deflateNumLitlenSyms {
+	for s := 0; s < deflateNumLitlenSyms; s++ {
 		if c.freqs.litlen[s] != 1<<(9-c.staticCodes.lens[s]) {
 			t.Fatalf("freqs.litlen[%d] = %d", s, c.freqs.litlen[s])
 		}
 	}
-	for s := range deflateNumOffsetSyms {
+	for s := 0; s < deflateNumOffsetSyms; s++ {
 		if c.freqs.offset[s] != 1 {
 			t.Fatalf("freqs.offset[%d] = %d", s, c.freqs.offset[s])
 		}
@@ -686,7 +687,7 @@ func decodeItems(items []uint32) ([]uint8, error) {
 			if len(out) == 0 || extra > 3 {
 				return nil, fmt.Errorf("bad item %#x", it)
 			}
-			for range 3 + extra {
+			for i := uint32(0); i < 3+extra; i++ {
 				out = append(out, out[len(out)-1])
 			}
 		case sym == 17:
@@ -720,12 +721,12 @@ func checkHeaderProps(in *[deflateNumLitlenSyms + deflateNumOffsetSyms]uint8, c 
 	if p.numLitlenSyms != uint32(nl) || p.numOffsetSyms != uint32(no) {
 		return fmt.Errorf("nl/no %d/%d, want %d/%d", p.numLitlenSyms, p.numOffsetSyms, nl, no)
 	}
-	want := append(slices.Clone(in[:nl]), in[288:288+no]...)
+	want := append(compat.Clone(in[:nl]), in[288:288+no]...)
 	got, err := decodeItems(p.items[:p.numItems])
 	if err != nil {
 		return err
 	}
-	if !slices.Equal(got, want) {
+	if !compat.Equal(got, want) {
 		return fmt.Errorf("items decode to %v, want %v", got, want)
 	}
 	var freqs [deflateNumPrecodeSyms]uint32
@@ -814,7 +815,7 @@ func TestPrecomputeHuffmanHeaderGolden(t *testing.T) {
 	p := &c.o.precode
 	wantItems := []uint32{1, 18 | 127<<5, 18 | 106<<5, 1, 1}
 	if p.numLitlenSyms != 257 || p.numOffsetSyms != 1 || p.numExplicitLens != 18 ||
-		!slices.Equal(p.items[:p.numItems], wantItems) {
+		!compat.Equal(p.items[:p.numItems], wantItems) {
 		t.Fatalf("nl %d no %d nexp %d items %v", p.numLitlenSyms, p.numOffsetSyms, p.numExplicitLens, p.items[:p.numItems])
 	}
 	var wantFreqs [19]uint32
@@ -855,7 +856,7 @@ func TestPrecomputeHuffmanHeaderProps(t *testing.T) {
 		iters = 2000
 	}
 	var pooled Compressor // never reset, like a reused compressor
-	for range iters {
+	for i := 0; i < iters; i++ {
 		in := genHeaderLens(r)
 		var c Compressor
 		c.codes.lens = in
@@ -868,7 +869,7 @@ func TestPrecomputeHuffmanHeaderProps(t *testing.T) {
 		q, p := &pooled.o.precode, &c.o.precode
 		if q.numLitlenSyms != p.numLitlenSyms || q.numOffsetSyms != p.numOffsetSyms ||
 			q.numExplicitLens != p.numExplicitLens || q.numItems != p.numItems || q.lens != p.lens ||
-			q.freqs != p.freqs || !slices.Equal(q.items[:q.numItems], p.items[:p.numItems]) ||
+			q.freqs != p.freqs || !compat.Equal(q.items[:q.numItems], p.items[:p.numItems]) ||
 			pooled.codes.lens != c.codes.lens {
 			t.Fatal("pooled compressor differs")
 		}

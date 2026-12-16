@@ -4,8 +4,10 @@ package huf
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // hufVariant is one assembly stream writer (hufAsmVariants lists them per
@@ -36,7 +38,7 @@ func TestCompress1XAsmVariants(t *testing.T) {
 	for _, tableLog := range []uint{5, 6, 7, 8, 9, 10, 11, 12} {
 		for _, n := range lens {
 			src := make([]byte, n)
-			alpha := 2 + r.IntN(min(254, 1<<(tableLog-1)-2)) // symbols that fit in tableLog bits
+			alpha := 2 + r.IntN(compat.Min(254, 1<<(tableLog-1)-2)) // symbols that fit in tableLog bits
 			for i := range src {
 				src[i] = byte(r.IntN(r.IntN(alpha) + 1))
 			}
@@ -109,7 +111,7 @@ func FuzzCompress1XAsmVariants(f *testing.F) {
 		maxSym := uint32(0)
 		for _, b := range src {
 			count[b]++
-			maxSym = max(maxSym, uint32(b))
+			maxSym = compat.Max(maxSym, uint32(b))
 		}
 		nz := 0
 		for _, c := range count[:maxSym+1] {
@@ -130,7 +132,7 @@ func FuzzCompress1XAsmVariants(f *testing.F) {
 		}
 		tl := int(ReadCTableHeader(ct).TableLog)
 		bound := len(src)*tl>>3 + 8
-		c := max(bound+int(capSel%16)-8, 9)
+		c := compat.Max(bound+int(capSel%16)-8, 9)
 		ref := make([]byte, c)
 		wn := compress1XBodyGeneric(ref, src, ct)
 		elts := (*[SymbolValueMax + 1]CElt)(ct[1:])

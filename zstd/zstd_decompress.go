@@ -375,7 +375,7 @@ const (
 	maxMemoryCap = math.MaxInt/2 + 1
 	// defaultMaxMemory is WithDecoderMaxMemory's default: 64 GiB as the
 	// doc text says, 1 GiB (maxMemoryCap) on 32-bit platforms.
-	defaultMaxMemory = min(64<<30, maxMemoryCap)
+	defaultMaxMemory = 1 << (30 + 6*(bits.UintSize/64))
 	// frameHeaderSizeMin. C: ZSTD_FRAMEHEADERSIZE_MIN(ZSTD_f_zstd1)
 	frameHeaderSizeMin = 6
 	// frameTrustMin and frameTrustRatio bound the output space
@@ -578,7 +578,7 @@ func (d *dctx) decompressFrame(dst []byte, dstCapacity int, src []byte) (out []b
 			// grown depends on dst's capacity, and a block regenerating
 			// more than room would fail on a check that depends on it
 			// (run out of space, or go on to another check).
-			dstCap := min(oend, cap(out), op+room) - op
+			dstCap := min(min(oend, cap(out)), op+room) - op
 			decodedSize, e = d.decompressBlockInternal(out[:op], dstCap, block, notStreaming)
 			if e.cCode() == int(dErrDstSizeTooSmall) && dstCap > bsMax {
 				// More than dstCap > blockSizeMax bytes: the check below
@@ -1232,7 +1232,7 @@ type outBuffer struct {
 // decodingBufferSizeInternal returns the size of the round buffer a frame
 // needs. C: zstd_decompress.c:ZSTD_decodingBufferSize_internal
 func decodingBufferSizeInternal(windowSize, frameContentSize uint64, maxBlockSize int) (int, dErr) {
-	blockSize := min(windowSize, blockSizeMax, uint64(maxBlockSize))
+	blockSize := min(min(windowSize, blockSizeMax), uint64(maxBlockSize))
 	// We need blockSize + WILDCOPY_OVERLENGTH worth of buffer so that if a
 	// block ends at windowSize + WILDCOPY_OVERLENGTH + 1 bytes, we can start
 	// writing the block at the beginning of the output buffer, and maintain

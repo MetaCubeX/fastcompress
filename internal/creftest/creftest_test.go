@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 func TestCrefRoundTrip(t *testing.T) {
@@ -293,14 +295,14 @@ func TestCrefDecodeErrors(t *testing.T) {
 	}
 	var samples []byte
 	var sizes []string
-	for i := range 50 {
+	for i := 0; i < 50; i++ {
 		s := text(uint64(100+i), 1000+i*10)
 		samples = append(samples, s...)
 		sizes = append(sizes, strconv.Itoa(len(s)))
 	}
 	d := Run(t, samples, "finalize-dict", "-level", "3", "-dict-id", "1234", "-content", content, "-sizes", strings.Join(sizes, ","))
 	if len(d) < 4096+8 || !bytes.Equal(d[:8], []byte{0x37, 0xa4, 0x30, 0xec, 0xd2, 0x04, 0, 0}) {
-		t.Errorf("finalize-dict: %d bytes, header % x", len(d), d[:min(8, len(d))])
+		t.Errorf("finalize-dict: %d bytes, header % x", len(d), d[:compat.Min(8, len(d))])
 	}
 }
 

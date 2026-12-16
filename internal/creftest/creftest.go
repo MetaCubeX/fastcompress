@@ -9,17 +9,18 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // root returns the repository root (two directories above this file).
@@ -210,14 +211,14 @@ func nbSeqLong() []byte {
 	const n, off = 128 * kib, 9
 	r := rand.New(rand.NewPCG(0, 3))
 	b := make([]byte, 0, n)
-	for range off {
+	for i := 0; i < off; i++ {
 		b = append(b, byte(r.Uint32()))
 	}
-	for range 64 {
+	for i := 0; i < 64; i++ {
 		b = append(b, b[len(b)-off])
 	}
 	for d := 1; len(b)+4 <= n; d ^= 1 ^ off {
-		for range 4 {
+		for i := 0; i < 4; i++ {
 			b = append(b, b[len(b)-d])
 		}
 	}
@@ -262,7 +263,7 @@ func rleSeqs() []byte {
 	for i := range b {
 		b[i] = '0' + byte(r.IntN(64)) // '0'..'o'
 	}
-	for range 201 {
+	for i := 0; i < 201; i++ {
 		p := len(b) + 1 - 5000
 		b = append(b, 'x')
 		b = append(b, b[p:p+16]...)
@@ -404,6 +405,7 @@ func inputSources(t testing.TB) (m map[string]source, large map[string]bool) {
 	m["random2MiB"] = func() ([]byte, error) { return random(44, 2*mib), nil }
 	ents, _ := filepath.Glob(filepath.Join(root(), "bench", "corpus", "silesia", "*"))
 	for _, p := range ents {
+		p := p
 		m["silesia/"+filepath.Base(p)] = func() ([]byte, error) { return os.ReadFile(p) }
 	}
 	for k := range m {
@@ -492,7 +494,7 @@ func FinalizeDictCRef(t testing.TB, content []byte, samples [][]byte, level int,
 	for i, s := range samples {
 		sizes[i] = strconv.Itoa(len(s))
 	}
-	out, cerr := runDec(t, "finalize-dict", slices.Concat(samples...), "-level", strconv.Itoa(level),
+	out, cerr := runDec(t, "finalize-dict", compat.Concat(samples...), "-level", strconv.Itoa(level),
 		"-dict-id", strconv.FormatUint(uint64(id), 10), "-content", p, "-sizes", strings.Join(sizes, ","))
 	if cerr != nil {
 		return nil, cerr
@@ -514,7 +516,7 @@ func TrainCRef(t testing.TB, mode string, samples [][]byte, maxDict int, args ..
 	}
 	args = append([]string{mode, "-max-dict", strconv.Itoa(maxDict), "-sizes", strings.Join(sizes, ",")}, args...)
 	cmd := exec.Command(Bin(t), args...)
-	cmd.Stdin = bytes.NewReader(slices.Concat(samples...))
+	cmd.Stdin = bytes.NewReader(compat.Concat(samples...))
 	var out, stderr bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &stderr
@@ -790,7 +792,7 @@ func buildCorpus(t testing.TB, bin, cli string) map[string]*corpusEntry {
 		var cs []string
 		pos := 0
 		for _, sz := range []int{1000, 0, 1, 5000, 30000} {
-			sz = min(sz, len(b)-pos)
+			sz = compat.Min(sz, len(b)-pos)
 			cs = append(cs, strconv.Itoa(sz))
 			pos += sz
 		}
@@ -800,7 +802,7 @@ func buildCorpus(t testing.TB, bin, cli string) map[string]*corpusEntry {
 		// 4 KiB chunks, each flushed: short blocks; then an empty last block.
 		cs, fl := nil, []string{}
 		for i := 0; i*4096 < len(b); i++ {
-			cs = append(cs, strconv.Itoa(min(4096, len(b)-i*4096)))
+			cs = append(cs, strconv.Itoa(compat.Min(4096, len(b)-i*4096)))
 			fl = append(fl, strconv.Itoa(i))
 		}
 		if len(cs) == 0 {
@@ -883,9 +885,10 @@ func buildCorpus(t testing.TB, bin, cli string) map[string]*corpusEntry {
 
 	// Run the jobs in parallel, through the cache, keeping no bytes.
 	errs := make([]error, len(jobs))
-	sem := make(chan struct{}, max(1, runtime.GOMAXPROCS(0)/2))
+	sem := make(chan struct{}, compat.Max(1, runtime.GOMAXPROCS(0)/2))
 	var wg sync.WaitGroup
 	for i, j := range jobs {
+		i, j := i, j
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -976,7 +979,7 @@ func CachedCLI(t testing.TB, name string, in []byte, args ...string) []byte {
 	bin := Bin(t)
 	cli := tool(t, "ref/zstd/programs/zstd", "run ref/fetch.sh")
 	dir := frameCacheDir(t, bin, cli)
-	args = slices.Concat(args, []string{"-q", "-c"})
+	args = compat.Concat(args, []string{"-q", "-c"})
 	key, err := cacheKey(cli, args, in)
 	if err != nil {
 		t.Fatal(err)

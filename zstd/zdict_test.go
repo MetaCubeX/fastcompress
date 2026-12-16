@@ -9,12 +9,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strconv"
 	"strings"
 	"sync"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -40,7 +40,7 @@ func buildDictSamples(t testing.TB) [][]byte {
 			buildDictSamplesErr = fmt.Errorf("gentrain: %v: %s", err, out)
 			return
 		}
-		for i := range 200 {
+		for i := 0; i < 200; i++ {
 			b, err := os.ReadFile(filepath.Join(dir, fmt.Sprintf("s%03d", i)))
 			if err != nil {
 				buildDictSamplesErr = err
@@ -77,7 +77,7 @@ func buildDictHistory(t testing.TB, n int) []byte {
 // splitSamples returns the samples as sub-slices of one buffer, as C's
 // ZDICT functions take them (consecutive in memory).
 func splitSamples(samples [][]byte) [][]byte {
-	all := slices.Concat(samples...)
+	all := compat.Concat(samples...)
 	out := make([][]byte, len(samples))
 	pos := 0
 	for i, s := range samples {
@@ -158,7 +158,7 @@ func TestBuildDictCref(t *testing.T) {
 func TestBuildDictDegenerate(t *testing.T) {
 	samples := buildDictSamples(t)
 	hist := buildDictHistory(t, 32<<10)
-	big := slices.Concat(samples...)[:300<<10]
+	big := compat.Concat(samples...)[:300<<10]
 	cases := []struct {
 		name    string
 		hist    []byte
@@ -284,7 +284,7 @@ func roundTrips(t *testing.T, cli string, dict []byte, el EncoderLevel, srcs [][
 func usableSrcs(t testing.TB) [][]byte {
 	samples := buildDictSamples(t)
 	dick := buildDictHistory(t, 32<<10)
-	return [][]byte{samples[199], samples[198][:1000], slices.Concat(samples[190:197]...), dick[5000:6000], dick[20000:]}
+	return [][]byte{samples[199], samples[198][:1000], compat.Concat(samples[190:197]...), dick[5000:6000], dick[20000:]}
 }
 
 // TestBuildDictUsable builds dictionaries (32 KiB history) and checks that
@@ -375,7 +375,7 @@ func TestBuildDictOffsets(t *testing.T) {
 				t.Fatalf("offsets %v ID %d, want %v 99", info.Offsets(), info.ID(), c.offs)
 			}
 			content := info.Content()
-			pad := max(c.offs[0], c.offs[1], c.offs[2], 8) - c.hn
+			pad := max(max(max(c.offs[0], c.offs[1]), c.offs[2]), 8) - c.hn
 			if pad < 0 {
 				pad = 0
 			}
@@ -461,9 +461,9 @@ func TestInsertSortCount(t *testing.T) {
 func FuzzBuildDict(f *testing.F) {
 	samples := buildDictSamples(f)
 	dick := readTestdata(f, "dickens-32k.raw")
-	f.Add(uint8(0), dick[:1000], slices.Concat(samples[:8]...), []byte{16, 16, 16, 16, 16, 16, 16})
-	f.Add(uint8(3), dick[:8], slices.Concat(samples[:3]...), []byte{})
-	f.Add(uint8(9), dick, slices.Concat(samples[10:30]...), []byte{1, 2, 3, 200, 0, 0, 40})
+	f.Add(uint8(0), dick[:1000], compat.Concat(samples[:8]...), []byte{16, 16, 16, 16, 16, 16, 16})
+	f.Add(uint8(3), dick[:8], compat.Concat(samples[:3]...), []byte{})
+	f.Add(uint8(9), dick, compat.Concat(samples[10:30]...), []byte{1, 2, 3, 200, 0, 0, 40})
 	f.Add(uint8(4), []byte{}, []byte{}, []byte{})
 	f.Add(uint8(14), dick[:300], bytes.Repeat([]byte{'x'}, 3000), []byte{5, 30})
 	f.Fuzz(func(t *testing.T, mode uint8, hist, blob, cuts []byte) {

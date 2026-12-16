@@ -212,7 +212,7 @@ func initCDictInternal(cd *cdict, dict []byte, dct dictContentType, params cctxP
 // 1<<(32-shortCacheTagBits) - windowStartIndex bytes for the fast and dfast
 // strategies (short cache). Its other truncation (to what the tables can
 // index) only limits the positions indexed, not the window.
-const maxDictContentLoaded = min(currentMax-windowStartIndex, 1<<(32-shortCacheTagBits)-windowStartIndex)
+const maxDictContentLoaded = 1<<(32-shortCacheTagBits) - windowStartIndex
 
 // checkDictReps rejects a zstd dictionary whose repcodes reach beyond the
 // content a CDict of some strategy keeps (dictContentSize is the size of

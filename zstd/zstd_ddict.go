@@ -2,8 +2,8 @@ package zstd
 
 import (
 	"encoding/binary"
-	"slices"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
 	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
 	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
@@ -30,7 +30,7 @@ type ddict struct {
 // C: zstd_ddict.c:ZSTD_createDDict_advanced (ZSTD_dlm_byCopy; ZSTD_dct_auto,
 // or ZSTD_dct_rawContent when raw) with ZSTD_initDDict_internal
 func createDDict(dict []byte, raw bool) (*ddict, error) {
-	dd := &ddict{content: slices.Clip(slices.Clone(dict))}
+	dd := &ddict{content: compat.Clip(compat.Clone(dict))}
 	dd.entropy.hufTable.Init(hufDTableCapacityLog) // C: hufTable[0] = ZSTD_HUFFDTABLE_CAPACITY_LOG * 0x1000001
 	if e := dd.loadEntropy(raw); e != 0 {
 		return nil, errDictionaryCorrupted
@@ -104,7 +104,7 @@ func loadDEntropy(entropy *entropyDTables, dict []byte) (int, dErr) {
 		return 0, dErrDictionaryCorrupted
 	}
 	dictContentSize := uint64(len(dict) - (dictPtr + 12))
-	for i := range repNum {
+	for i := 0; i < repNum; i++ {
 		rep := binary.LittleEndian.Uint32(dict[dictPtr:])
 		dictPtr += 4
 		if rep == 0 || uint64(rep) > dictContentSize {
@@ -121,7 +121,7 @@ func (d *dctx) refDictContent(dict []byte) {
 	d.extDict = d.prevDst[d.prefixStart:d.previousDstEnd] // C: dictEnd = previousDstEnd
 	d.dictEnd = d.extDict
 	d.virtualStart = -len(d.extDict)
-	d.prevDst = slices.Clip(dict)
+	d.prevDst = compat.Clip(dict)
 	d.prefixStart = 0
 	d.previousDstEnd = len(dict)
 }

@@ -1,9 +1,10 @@
 package fse
 
 import (
-	"math/rand/v2"
-	"slices"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // buildDTableRef is buildDTable with the general spread loop for every
@@ -79,7 +80,7 @@ func TestBuildDTableFastSpread(t *testing.T) {
 		if (err != nil) != (wantErr != nil) {
 			t.Fatalf("norm %v log %d: err %v, want %v", norm[:maxSV+1], tableLog, err, wantErr)
 		}
-		if err == nil && !slices.Equal(dt.table, want) {
+		if err == nil && !compat.Equal(dt.table, want) {
 			t.Fatalf("norm %v log %d: table differs", norm[:maxSV+1], tableLog)
 		}
 	}
@@ -96,7 +97,7 @@ func TestBuildDTableShortCounts(t *testing.T) {
 	}
 	tiny := [maxSymbolValue + 1]int16{1, 0}
 	want, _ := buildDTableRef(tiny[:], 1, 0)
-	if err := buildDTable(&dt, tiny[:], 1, 0); err != nil || !slices.Equal(dt.table, want) {
+	if err := buildDTable(&dt, tiny[:], 1, 0); err != nil || !compat.Equal(dt.table, want) {
 		t.Errorf("tableLog 0: %v %v, want %v", err, dt.table, want)
 	}
 }

@@ -85,7 +85,7 @@ func TestCompress2UltraReuse(t *testing.T) {
 		if len(src) > 128<<10 {
 			continue
 		}
-		for j := range 2 {
+		for j := 0; j < 2; j++ {
 			if c := cases[(i+j)%len(cases)]; c.ported(len(src)) {
 				steps = append(steps, seqStep{name, c, src})
 			}

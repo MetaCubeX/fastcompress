@@ -177,7 +177,7 @@ func asciiEqualFold(s, t string) bool {
 	if len(s) != len(t) {
 		return false
 	}
-	for i := range len(s) {
+	for i := 0; i < len(s); i++ {
 		a, b := s[i], t[i]
 		if 'A' <= a && a <= 'Z' {
 			a += 'a' - 'A'
@@ -194,7 +194,7 @@ func asciiEqualFold(s, t string) bool {
 
 // decodedBody states.
 const (
-	bodyReading = 1 << iota // a Read is in progress
+	bodyReading = iota + 1 // a Read is in progress
 	bodyClosed
 )
 
@@ -219,7 +219,7 @@ func (b *decodedBody) Read(p []byte) (int, error) {
 	if err != nil {
 		b.release() // this Read still owns the decoder
 	}
-	if b.state.And(^uint32(bodyReading))&bodyClosed != 0 {
+	if !b.state.CompareAndSwap(bodyReading, 0) {
 		b.release() // Close ran during this Read and left it to us
 	}
 	return n, err
@@ -291,7 +291,7 @@ func (b *decodedBody) release() {
 }
 
 func (b *decodedBody) Close() error {
-	if b.state.Or(bodyClosed) == 0 {
+	if b.state.Swap(bodyClosed) == 0 {
 		b.release()
 	}
 	return b.body.Close()

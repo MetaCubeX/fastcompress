@@ -2,8 +2,9 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 // TestSeqCodesAsm compares seqCodes with the assembly on and off over

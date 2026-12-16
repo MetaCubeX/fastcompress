@@ -84,7 +84,7 @@ func typeString(t types.Type) string { return types.TypeString(t, qualifier) }
 func sigString(sig *types.Signature) string {
 	tuple := func(tp *types.Tuple, variadic bool) string {
 		var s []string
-		for i := range tp.Len() {
+		for i := 0; i < tp.Len(); i++ {
 			ts := typeString(tp.At(i).Type())
 			if variadic && i == tp.Len()-1 {
 				ts = "..." + strings.TrimPrefix(ts, "[]")
@@ -129,7 +129,7 @@ func declString(obj types.Object) string {
 func members(obj *types.TypeName) map[string]string {
 	m := map[string]string{}
 	if st, ok := obj.Type().Underlying().(*types.Struct); ok {
-		for i := range st.NumFields() {
+		for i := 0; i < st.NumFields(); i++ {
 			f := st.Field(i)
 			if !f.Exported() {
 				continue
@@ -151,7 +151,7 @@ func members(obj *types.TypeName) map[string]string {
 			t, prefix = types.NewPointer(t), "*"
 		}
 		ms := types.NewMethodSet(t)
-		for i := range ms.Len() {
+		for i := 0; i < ms.Len(); i++ {
 			f := ms.At(i).Obj()
 			if f.Exported() {
 				m[prefix+"."+f.Name()] = sigString(f.Type().(*types.Signature))
@@ -289,7 +289,7 @@ func methodDiff(name string, a, b reflect.Type) []string {
 			}
 			ta, tb = reflect.PointerTo(a), reflect.PointerTo(b)
 		}
-		for i := range ta.NumMethod() {
+		for i := 0; i < ta.NumMethod(); i++ {
 			ma := ta.Method(i)
 			mb, ok := tb.MethodByName(ma.Name)
 			if !ok {
@@ -300,7 +300,7 @@ func methodDiff(name string, a, b reflect.Type) []string {
 				diffs = append(diffs, fmt.Sprintf("%v.%s: %s", tb, ma.Name, d))
 			}
 		}
-		for i := range tb.NumMethod() {
+		for i := 0; i < tb.NumMethod(); i++ {
 			if _, ok := ta.MethodByName(tb.Method(i).Name); !ok {
 				if _, ok := apiExtras[name+"."+tb.Method(i).Name]; !ok {
 					diffs = append(diffs, fmt.Sprintf("%v: extra method %s not in apiExtras", tb, tb.Method(i).Name))
@@ -338,7 +338,7 @@ func sameType(a, b reflect.Type, seen map[[2]reflect.Type]bool) string {
 				}
 				ta, tb = reflect.PointerTo(a), reflect.PointerTo(b)
 			}
-			for i := range ta.NumMethod() {
+			for i := 0; i < ta.NumMethod(); i++ {
 				mb, ok := tb.MethodByName(ta.Method(i).Name)
 				if !ok {
 					return fmt.Sprintf("%v lacks method %s", tb, ta.Method(i).Name)
@@ -374,12 +374,12 @@ func sameType(a, b reflect.Type, seen map[[2]reflect.Type]bool) string {
 		if a.NumIn() != b.NumIn() || a.NumOut() != b.NumOut() || a.IsVariadic() != b.IsVariadic() {
 			return fmt.Sprintf("signature %v vs %v", a, b)
 		}
-		for i := range a.NumIn() {
+		for i := 0; i < a.NumIn(); i++ {
 			if d := sameType(a.In(i), b.In(i), seen); d != "" {
 				return fmt.Sprintf("parameter %d: %s", i, d)
 			}
 		}
-		for i := range a.NumOut() {
+		for i := 0; i < a.NumOut(); i++ {
 			if d := sameType(a.Out(i), b.Out(i), seen); d != "" {
 				return fmt.Sprintf("result %d: %s", i, d)
 			}
@@ -401,7 +401,7 @@ func sameType(a, b reflect.Type, seen map[[2]reflect.Type]bool) string {
 		if a.NumMethod() != b.NumMethod() {
 			return fmt.Sprintf("interface %v has %d methods, %v has %d", a, a.NumMethod(), b, b.NumMethod())
 		}
-		for i := range a.NumMethod() {
+		for i := 0; i < a.NumMethod(); i++ {
 			ma, mb := a.Method(i), b.Method(i)
 			if ma.Name != mb.Name {
 				return fmt.Sprintf("interface method %s vs %s", ma.Name, mb.Name)
@@ -416,7 +416,7 @@ func sameType(a, b reflect.Type, seen map[[2]reflect.Type]bool) string {
 
 func exportedFields(t reflect.Type) []reflect.StructField {
 	var fs []reflect.StructField
-	for i := range t.NumField() {
+	for i := 0; i < t.NumField(); i++ {
 		if t.Field(i).IsExported() {
 			fs = append(fs, t.Field(i))
 		}

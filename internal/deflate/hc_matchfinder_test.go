@@ -5,9 +5,9 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -247,7 +247,7 @@ func TestHcMatchfinderMatchLibdeflate(t *testing.T) {
 		}
 		all, starts = all[:0], starts[:0]
 	}
-	for range n {
+	for i := 0; i < n; i++ {
 		starts = append(starts, len(all))
 		all = append(all, hcScript(r, testing.Short())...)
 		if len(all) > 16<<20 {
@@ -328,7 +328,7 @@ func TestHcLongestMatchCrafted(t *testing.T) {
 		for i := 0; i < 20; i++ {
 			starts = append(starts, len(b))
 			b = append(b, 'W', 'X', 'Y', 'Z')
-			for range 20 {
+			for i := 0; i < 20; i++ {
 				b = append(b, byte(r.Uint32()))
 			}
 		}

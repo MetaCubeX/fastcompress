@@ -3,10 +3,11 @@
 package huf
 
 import (
-	"math/rand/v2"
 	"testing"
 	"unsafe"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
 )
 
@@ -47,7 +48,7 @@ func readX1Both(t testing.TB, src []byte, maxTableLog uint) (bool, int) {
 // depth at most maxDepth, with unused symbols among them.
 func directDescription(rng *rand.Rand, maxDepth int) []byte {
 	depths := []int{1, 1}
-	for want := 2 + rng.IntN(1+min(120, 1<<maxDepth-2)); len(depths) < want; {
+	for want := 2 + rng.IntN(1+compat.Min(120, 1<<maxDepth-2)); len(depths) < want; {
 		i := rng.IntN(len(depths))
 		if depths[i] >= maxDepth {
 			if rng.IntN(8) == 0 {
@@ -60,7 +61,7 @@ func directDescription(rng *rand.Rand, maxDepth int) []byte {
 	}
 	deepest := 0
 	for _, d := range depths {
-		deepest = max(deepest, d)
+		deepest = compat.Max(deepest, d)
 	}
 	var weights []byte
 	for _, d := range depths {
@@ -108,7 +109,7 @@ func TestDTableX1AsmEquiv(t *testing.T) {
 		data := make([]byte, 64+rng.IntN(8000))
 		alphabet := 2 + rng.IntN(255)
 		for i := range data {
-			data[i] = byte(min(rng.IntN(alphabet), rng.IntN(alphabet)))
+			data[i] = byte(compat.Min(rng.IntN(alphabet), rng.IntN(alphabet)))
 		}
 		dst := make([]byte, CompressBound(len(data)))
 		rep := RepeatNone

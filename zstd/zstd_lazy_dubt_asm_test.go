@@ -4,10 +4,10 @@ package zstd
 
 import (
 	"bytes"
-	"math/rand/v2"
-	"slices"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
 )
 
@@ -41,13 +41,13 @@ func testBtAsmBlockEquiv(t *testing.T) {
 	src := make([]byte, 0, 1<<18)
 	for len(src) < 1<<18 {
 		if r.IntN(16) == 0 {
-			for range 2048 + r.IntN(4096) {
+			for n := 2048 + r.IntN(4096); n > 0; n-- {
 				src = append(src, byte(r.Uint32()))
 			}
 		}
 		if r.IntN(8) == 0 { // a run of a short period: matches overlapping their source skip positions (nextToUpdate > curr)
 			period := src[len(src)-1-r.IntN(8):]
-			for range 64 + r.IntN(1024) {
+			for n := 64 + r.IntN(1024); n > 0; n-- {
 				src = append(src, period[0])
 				period = src[len(src)-len(period):]
 			}
@@ -126,15 +126,15 @@ func testBtAsmBlockEquiv(t *testing.T) {
 					litGo := compress(msGo, &ssGo, &repGo, blk, uint32(pos)+baseIdx)
 					useDubtAsm = true
 					litAsm := compress(msAsm, &ssAsm, &repAsm, blk, uint32(pos)+baseIdx)
-					if litGo != litAsm || repGo != repAsm || !slices.Equal(ssGo.sequences, ssAsm.sequences) ||
+					if litGo != litAsm || repGo != repAsm || !compat.Equal(ssGo.sequences, ssAsm.sequences) ||
 						!bytes.Equal(ssGo.literals, ssAsm.literals) || ssGo.longLengthType != ssAsm.longLengthType ||
 						ssGo.longLengthPos != ssAsm.longLengthPos {
 						t.Fatalf("strategy %d mls %d dict %v %+v block [%d, %d): asm differs from Go (%d vs %d sequences)",
 							strat, mls, dict, cp, pos, pos+n, len(ssAsm.sequences), len(ssGo.sequences))
 					}
-					if !slices.Equal(msAsm.hashTable, msGo.hashTable) || !slices.Equal(msAsm.chainTable, msGo.chainTable) ||
+					if !compat.Equal(msAsm.hashTable, msGo.hashTable) || !compat.Equal(msAsm.chainTable, msGo.chainTable) ||
 						msAsm.nextToUpdate != msGo.nextToUpdate || msAsm.lazySkipping != msGo.lazySkipping ||
-						!slices.Equal(msAsm.hashTable3, msGo.hashTable3) || msAsm.nextToUpdate3 != msGo.nextToUpdate3 {
+						!compat.Equal(msAsm.hashTable3, msGo.hashTable3) || msAsm.nextToUpdate3 != msGo.nextToUpdate3 {
 						t.Fatalf("strategy %d mls %d dict %v block [%d, %d): the tables or lazySkipping differ from Go's", strat, mls, dict, pos, pos+n)
 					}
 					pos += n

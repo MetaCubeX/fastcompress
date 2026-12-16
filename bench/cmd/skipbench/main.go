@@ -20,7 +20,7 @@ import (
 	stdgzip "compress/gzip"
 	"flag"
 	"fmt"
-	"math/rand/v2"
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"github.com/vahid-sohrabloo/fastcompress/gzip"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 )
 
 type input struct {
@@ -168,7 +169,7 @@ func measureStd(src []byte, level int, window time.Duration, iters int) (float64
 // speed of iters windows in MB/s of src.
 func best(src []byte, window time.Duration, iters int, f func()) float64 {
 	top := 0.0
-	for range iters {
+	for i := 0; i < iters; i++ {
 		start := time.Now()
 		passes := 0
 		for time.Since(start) < window {
@@ -176,7 +177,7 @@ func best(src []byte, window time.Duration, iters int, f func()) float64 {
 			passes++
 		}
 		mbs := float64(len(src)) * float64(passes) / time.Since(start).Seconds() / 1e6
-		top = max(top, mbs)
+		top = math.Max(top, mbs)
 	}
 	return top
 }

@@ -215,7 +215,8 @@ func TestEncodeAllConcurrent(t *testing.T) {
 		}
 		e := newTestEncoder(t, WithEncoderLevel(lv.l), WithZeroFrames(true))
 		var wg sync.WaitGroup
-		for g := range 8 {
+		for g := 0; g < 8; g++ {
+			g := g
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
@@ -249,11 +250,11 @@ func TestEncodeAllConcurrencyLimit(t *testing.T) {
 	defer func() { cctxHeldHook = nil }()
 	e := newTestEncoder(t, WithEncoderLevel(SpeedFastest), WithEncoderConcurrency(2))
 	var wg sync.WaitGroup
-	for range 50 {
+	for i := 0; i < 50; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for range 4 {
+			for i := 0; i < 4; i++ {
 				if got := e.EncodeAll(in, nil); !bytes.Equal(got, want) {
 					t.Error("output differs from cref")
 				}

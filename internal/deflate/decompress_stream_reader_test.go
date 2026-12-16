@@ -6,11 +6,11 @@ import (
 	stdflate "compress/flate"
 	"errors"
 	"io"
-	"math/rand/v2"
 	"strings"
 	"testing"
 	"testing/iotest"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
 
@@ -323,7 +323,7 @@ func TestStreamReaderDict(t *testing.T) {
 	dst := make([]byte, c.CompressChunkBound(len(src)))
 	s := dst[:c.CompressChunk(dst, dict, src, true)]
 	var z StreamReader
-	for range 2 {
+	for i := 0; i < 2; i++ {
 		z.Reset(bufio.NewReader(bytes.NewReader(s)), dict)
 		got, err := io.ReadAll(&z)
 		if err != nil || !bytes.Equal(got, src) {
@@ -347,7 +347,7 @@ func TestStreamReaderVsWhole(t *testing.T) {
 	if testing.Short() || raceEnabled {
 		n = 600
 	}
-	for k := range n {
+	for k := 0; k < n; k++ {
 		i := r.IntN(len(streams))
 		in := streams[i]
 		if k%2 == 1 {
@@ -448,7 +448,7 @@ func BenchmarkStreamVsWhole(b *testing.B) {
 	b.Run("whole", func(b *testing.B) {
 		d := NewDecompressor()
 		b.SetBytes(int64(len(data)))
-		for range b.N {
+		for i := 0; i < b.N; i++ {
 			if _, _, err := d.DecompressEx(dst, stream); err != nil {
 				b.Fatal(err)
 			}
@@ -456,7 +456,7 @@ func BenchmarkStreamVsWhole(b *testing.B) {
 	})
 	b.Run("stdlib", func(b *testing.B) {
 		b.SetBytes(int64(len(data)))
-		for range b.N {
+		for i := 0; i < b.N; i++ {
 			r := stdflate.NewReader(bytes.NewReader(stream))
 			for {
 				_, err := r.Read(buf)
@@ -480,7 +480,7 @@ func BenchmarkStreamVsWhole(b *testing.B) {
 		b.Run("stream-"+src.name, func(b *testing.B) {
 			var z StreamReader
 			b.SetBytes(int64(len(data)))
-			for range b.N {
+			for i := 0; i < b.N; i++ {
 				z.Reset(src.r(), nil)
 				for {
 					_, err := z.Read(buf)
@@ -503,7 +503,7 @@ func BenchmarkStreamVsWhole(b *testing.B) {
 func TestStreamReaderMaxOffsetAcrossSlides(t *testing.T) {
 	r := rand.New(rand.NewPCG(8, 8))
 	toks := litsOf(rndBytes(8, 32768))
-	for range 3000 {
+	for i := 0; i < 3000; i++ {
 		toks = append(toks, match(258, 32768))
 		if r.IntN(3) == 0 {
 			toks = append(toks, lit(byte(r.Uint32())), match(3+r.IntN(256), 32768))
@@ -569,7 +569,7 @@ func badStreams() (names []string, ins, dicts, wants [][]byte) {
 	// block with a bad offset: the failing call starts inside the dynamic
 	// block and replaces its decode tables before failing.
 	litLens := make([]uint8, 286)
-	for i := range 256 {
+	for i := 0; i < 256; i++ {
 		litLens[i] = 9
 	}
 	litLens[256], litLens[257], litLens[258] = 2, 3, 3

@@ -115,7 +115,7 @@ func NewWriter(w io.Writer, opts ...EOption) (*Encoder, error) {
 		}
 	}
 	e.cctxs = make(chan *cctx, e.o.maxEncodeAll)
-	for range e.o.maxEncodeAll {
+	for i := 0; i < e.o.maxEncodeAll; i++ {
 		e.cctxs <- nil
 	}
 	e.s.w = w

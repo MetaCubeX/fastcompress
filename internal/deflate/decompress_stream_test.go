@@ -5,11 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"os"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
 
@@ -285,7 +285,7 @@ func TestStreamMutations(t *testing.T) {
 		n = 4000
 	}
 	r := rand.New(rand.NewPCG(7, 7))
-	for k := range n {
+	for k := 0; k < n; k++ {
 		in := ins[r.IntN(len(ins))]
 		m := streamMutate(r, in)
 		if r.IntN(4) == 0 {
@@ -405,7 +405,7 @@ func TestStreamFastloopCopyIdentical(t *testing.T) {
 		t.Fatalf("fast loop of decompress_generic.go: only %d lines", len(a))
 	}
 	if strings.Join(a, "\n") != strings.Join(b, "\n") {
-		for i := range min(len(a), len(b)) {
+		for i, end := 0, min(len(a), len(b)); i < end; i++ {
 			if a[i] != b[i] {
 				t.Fatalf("line %d differs:\n%s\n%s", i, a[i], b[i])
 			}
@@ -427,7 +427,7 @@ func TestStreamCrafted(t *testing.T) {
 		chainLens(30, []int{0, 1, 3, 5, 9, 12, 15, 17, 20, 22, 24, 25, 26, 27, 28, 29}),
 		append(lits("jxqz"), match(258, 1), match(8, 4), lit('e')))
 	w.stored(false, rndBytes(1, 3000))
-	for range 5 {
+	for i := 0; i < 5; i++ {
 		w.stored(false, nil)
 	}
 	w.static(true, lits("end"))
@@ -487,12 +487,12 @@ func FuzzStream(f *testing.F) {
 // = 32 bits; five 1-bit precode codewords are over-subscribed.)
 func TestStreamHeaderInvalidAtInputEnd(t *testing.T) {
 	var w bitWriter
-	w.bits(1, 1)  // BFINAL
-	w.bits(2, 2)  // BTYPE dynamic
-	w.bits(0, 5)  // HLIT
-	w.bits(0, 5)  // HDIST
-	w.bits(1, 4)  // HCLEN: 5 precode lengths
-	for range 5 { // all length 1
+	w.bits(1, 1)             // BFINAL
+	w.bits(2, 2)             // BTYPE dynamic
+	w.bits(0, 5)             // HLIT
+	w.bits(0, 5)             // HDIST
+	w.bits(1, 4)             // HCLEN: 5 precode lengths
+	for i := 0; i < 5; i++ { // all length 1
 		w.bits(1, 3)
 	}
 	in := w.bytes()

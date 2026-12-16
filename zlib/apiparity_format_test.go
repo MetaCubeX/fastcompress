@@ -74,6 +74,6 @@ var reflectPairs = map[string][2]any{
 	"ErrChecksum":        {&stdzlib.ErrChecksum, &pkg.ErrChecksum},
 	"ErrDictionary":      {&stdzlib.ErrDictionary, &pkg.ErrDictionary},
 	"ErrHeader":          {&stdzlib.ErrHeader, &pkg.ErrHeader},
-	"Resetter":           {reflect.TypeFor[stdzlib.Resetter](), reflect.TypeFor[pkg.Resetter]()},
-	"Writer":             {reflect.TypeFor[stdzlib.Writer](), reflect.TypeFor[pkg.Writer]()},
+	"Resetter":           {reflect.TypeOf((*stdzlib.Resetter)(nil)).Elem(), reflect.TypeOf((*pkg.Resetter)(nil)).Elem()},
+	"Writer":             {reflect.TypeOf((*stdzlib.Writer)(nil)).Elem(), reflect.TypeOf((*pkg.Writer)(nil)).Elem()},
 }

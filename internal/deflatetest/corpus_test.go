@@ -8,6 +8,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 func caseHash(c Case) string {
@@ -759,7 +761,7 @@ func TestLazyShapes(t *testing.T) {
 		}
 		i += l0
 	}
-	if len(b) != 24<<10 || min(shorter, equal, longer, nearer, farther) < 5 {
+	if len(b) != 24<<10 || compat.Min(compat.Min(compat.Min(compat.Min(shorter, equal), longer), nearer), farther) < 5 {
 		t.Errorf("lazy-pairs: %d bytes; next match shorter %d, equal %d, longer %d; nearer %d, farther %d",
 			len(b), shorter, equal, longer, nearer, farther)
 	}
@@ -816,7 +818,7 @@ func TestNearOptimalShapes(t *testing.T) {
 	}
 	top := 0
 	for _, n := range words {
-		top = max(top, n)
+		top = compat.Max(top, n)
 	}
 	if len(m["zipf-text"]) != 32<<10 || len(words) < 200 || top < 300 {
 		t.Errorf("zipf-text: %d bytes, %d distinct words, top count %d", len(m["zipf-text"]), len(words), top)

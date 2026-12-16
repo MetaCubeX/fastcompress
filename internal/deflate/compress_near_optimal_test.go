@@ -3,9 +3,9 @@ package deflate
 import (
 	"bytes"
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )
@@ -89,7 +89,7 @@ func TestCompressNearOptimalBlockEnds(t *testing.T) {
 		case 0:
 			shift = append(shift, bytes.Repeat([]byte("the quick brown fox "), 1000)...)
 		case 1:
-			for range 20000 {
+			for i := 0; i < 20000; i++ {
 				shift = append(shift, byte(r.Uint32()))
 			}
 		default:
@@ -249,7 +249,7 @@ func TestCompressNearOptimalReuse(t *testing.T) {
 	}
 	for _, level := range nearOptimalLevels {
 		reused := mustCompressor(t, level)
-		for round := range 2 {
+		for round := 0; round < 2; round++ {
 			for i, in := range inputs {
 				// No goroutines here: under -race the smaller inputs suffice.
 				if raceEnabled && len(in) > 70000 {

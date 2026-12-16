@@ -126,7 +126,7 @@ func (c *streamInternal) isDictSmall() bool {
 }
 
 // dictCtxCopyThreshold is C's LZ4_DICTCTX_COPY_THRESHOLD.
-const dictCtxCopyThreshold = min(hashTableSize/8, 4*kb)
+const dictCtxCopyThreshold = hashTableSize / 8 // 2 KiB with LZ4_MEMORY_USAGE = 14, below the 4 KiB cap
 
 // CompressFastContinue compresses src as the next block of the stream,
 // referencing the previous blocks (up to 64 KB) and the dictionary (C:

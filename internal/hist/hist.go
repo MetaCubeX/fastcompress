@@ -2,6 +2,8 @@
 // Meta Platforms, Inc. and affiliates; BSD/GPLv2 dual license).
 package hist
 
+import "github.com/vahid-sohrabloo/fastcompress/internal/compat"
+
 // MaxSymbolTooSmall is returned by Count (as C returns
 // ERROR(maxSymbolValue_tooSmall)) when src holds a symbol above *maxSymbol.
 // count and *maxSymbol are left untouched in that case.
@@ -18,7 +20,7 @@ func CountSimple(count *[256]uint32, maxSymbol *uint32, src []byte) uint32 {
 		return countParallel(count, maxSymbol, src, false)
 	}
 	maxSymbolValue := *maxSymbol
-	clear(count[:maxSymbolValue+1])
+	compat.Clear(count[:maxSymbolValue+1])
 	if len(src) == 0 {
 		*maxSymbol = 0
 		return 0
@@ -46,7 +48,7 @@ func countParallel(count *[256]uint32, maxSymbol *uint32, src []byte, check bool
 	n := len(src)
 	countSize := int(*maxSymbol) + 1
 	if n == 0 {
-		clear(count[:countSize])
+		compat.Clear(count[:countSize])
 		*maxSymbol = 0
 		return 0
 	}

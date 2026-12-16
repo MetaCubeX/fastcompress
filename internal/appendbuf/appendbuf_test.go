@@ -5,9 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
 )
 
@@ -274,7 +275,7 @@ func TestDecompressSizes(t *testing.T) {
 		run("limit is first", data, 5000, 999, 1, 999, errLimit)
 		// Unknown size: max(4*len(src), 1024) is tried first.
 		s := direct(t, c, f, data)
-		first := max(4*len(s), 1024)
+		first := compat.Max(4*len(s), 1024)
 		wantCap, allocs := first, 1
 		for wantCap < len(data) {
 			wantCap *= 2
@@ -288,7 +289,7 @@ func TestDecompressSizes(t *testing.T) {
 		// Unknown size, larger output: 4*len(src) then doubling.
 		big := text(200000)
 		bs := direct(t, c, f, big)
-		wantCap, allocs = max(4*len(bs), 1024), 1
+		wantCap, allocs = compat.Max(4*len(bs), 1024), 1
 		for wantCap < len(big) {
 			wantCap *= 2
 			allocs++

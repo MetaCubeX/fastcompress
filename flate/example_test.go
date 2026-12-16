@@ -13,7 +13,7 @@ import (
 // Compress at levels 1 and 6 and decompress into a buffer of the known size.
 func Example() {
 	var src []byte
-	for i := range 300 {
+	for i := 0; i < 300; i++ {
 		src = fmt.Appendf(src, "line %d: %d squared is %d\n", i, i, i*i)
 	}
 	for _, level := range []int{flate.BestSpeed, 6} {
@@ -60,6 +60,7 @@ func Example_pool() {
 	var wg sync.WaitGroup
 	sizes := make([]int, 4)
 	for i := range sizes {
+		i := i
 		wg.Add(1)
 		go func() {
 			defer wg.Done()

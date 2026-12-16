@@ -2,9 +2,9 @@ package deflate
 
 import (
 	"encoding/binary"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -59,7 +59,7 @@ func fuzzFlushRec(t testing.TB, g *fbGo, data []byte) *fbRec {
 				cur.toks = append(cur.toks, fbTok{})
 			} else {
 				off := 1 + int(binary.LittleEndian.Uint16([]byte{arg(2), arg(3)}))%min(hist, deflateMaxMatchOffset)
-				for range ln {
+				for i := 0; i < ln; i++ {
 					all = append(all, all[len(all)-off])
 				}
 				cur.toks = append(cur.toks, fbTok{uint16(ln), uint16(off)})
@@ -98,9 +98,9 @@ func FuzzFlushBlock(f *testing.F) {
 	f.Add([]byte{12, 7<<5 | 7, 3, 1, 'x', 2, 255, 0, 0, 2, 255, 0, 0, 3})
 	f.Add([]byte{3, 5 << 5, 0, 0, 1, 1, 2, 1, 3, 3, 1, 4, 7, 1, 5})
 	r := rand.New(rand.NewPCG(23, 1))
-	for i := range 12 {
+	for i := 0; i < 12; i++ {
 		d := []byte{byte(i), byte(r.Uint32()), byte(r.Uint32())}
-		for range 50 + r.IntN(3000) {
+		for n := 50 + r.IntN(3000); n > 0; n-- {
 			d = append(d, byte(r.Uint32()&^1|uint32(i&1)), byte('a'+r.IntN(3+i*20)))
 		}
 		f.Add(d)

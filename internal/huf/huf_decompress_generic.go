@@ -8,6 +8,8 @@ package huf
 import (
 	"encoding/binary"
 	"math/bits"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // decompress4X1FastCLoop decodes 5 symbols per stream per iteration while
@@ -33,7 +35,7 @@ func decompress4X1FastCLoop(args *decompressFastArgs) {
 		// stream.
 		iiters := ip[0] / 7 // C: (ip[0] - ilowest) / 7
 		// We can safely run iters iterations before running bounds checks.
-		iters := min(oiters, iiters)
+		iters := compat.Min(oiters, iiters)
 		symbols := iters * 5
 
 		// We can simply check that op[3] < olimit, instead of checking all
@@ -127,7 +129,7 @@ func decompress4X2FastCLoop(args *decompressFastArgs) {
 		// minimum number of safe iterations among all the output streams.
 		for stream := 0; stream < 4; stream++ {
 			oiters := (oend[stream] - op[stream]) / 10
-			iters = min(iters, oiters)
+			iters = compat.Min(iters, oiters)
 		}
 
 		// Each iteration produces at least 5 output symbols. So until

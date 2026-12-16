@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
 )
 
@@ -146,7 +147,7 @@ func (z *Reader) readHeader(keep bool) (hdr Header, err error) {
 		} else {
 			// A later member's Extra is not kept: read it in pieces.
 			for xlen > 0 {
-				c := z.buf[:min(xlen, len(z.buf))]
+				c := z.buf[:compat.Min(xlen, len(z.buf))]
 				if err = z.readFull(c); err != nil {
 					return hdr, err
 				}

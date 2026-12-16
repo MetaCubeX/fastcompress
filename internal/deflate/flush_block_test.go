@@ -6,9 +6,9 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
-	"math/rand/v2"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -238,7 +238,7 @@ func (g fbGen) block(all []byte, L int, kind int) ([]byte, fbBlock) {
 				off = 1 + r.IntN(min(hist, deflateMaxMatchOffset))
 			}
 			if ln >= 3 {
-				for range ln {
+				for i := 0; i < ln; i++ {
 					all = append(all, all[len(all)-off])
 				}
 				toks = append(toks, fbTok{uint16(ln), uint16(off)})
@@ -273,7 +273,7 @@ func (g fbGen) rec() *fbRec {
 	}
 	var all []byte
 	finalLast := r.IntN(10) < 7
-	for i := range nb {
+	for i := 0; i < nb; i++ {
 		L := g.blockLen()
 		if nb > 1 {
 			L = min(L, 1+r.IntN(80000))
@@ -426,7 +426,7 @@ func fbEdgeRecs(t testing.TB, g *fbGo) []*fbRec {
 	gen := fbGen{r}
 	var recs []*fbRec
 	add := func(rec *fbRec) {
-		for mode := range 3 {
+		for mode := 0; mode < 3; mode++ {
 			cp := *rec
 			chooseCap(t, g, &cp, mode)
 			recs = append(recs, &cp)
@@ -442,7 +442,7 @@ func fbEdgeRecs(t testing.TB, g *fbGo) []*fbRec {
 		}
 		return b
 	}
-	for bc := range uint(8) {
+	for bc := uint(0); bc < uint(8); bc++ {
 		for _, L := range []int{1, 2, 65535, 65536, 2 * 65535, 2*65535 + 1, maxBlockLength} {
 			add(&fbRec{level: int(bc), start: int(bc), bitcount: bc, bitbuf: byte(0x5A & (1<<bc - 1)),
 				blocks: []fbBlock{lits(rnd(L), bc%2 == 0)}})
@@ -466,7 +466,7 @@ func fbEdgeRecs(t testing.TB, g *fbGo) []*fbRec {
 				toks = append(toks, fbTok{})
 				continue
 			}
-			for range ln {
+			for i := 0; i < ln; i++ {
 				all = append(all, all[len(all)-off])
 			}
 			toks = append(toks, fbTok{uint16(ln), uint16(off)})
@@ -474,7 +474,7 @@ func fbEdgeRecs(t testing.TB, g *fbGo) []*fbRec {
 		add(&fbRec{level: 12, blocks: []fbBlock{{final: final, data: all, toks: toks}}})
 	}
 	// Long blocks of each kind, two blocks in a row.
-	for kind := range 6 {
+	for kind := 0; kind < 6; kind++ {
 		all, b1 := gen.block(nil, 40000, kind)
 		_, b2 := gen.block(all, maxBlockLength, kind)
 		b2.final = true
@@ -540,7 +540,7 @@ func TestFlushBlockOverflowState(t *testing.T) {
 	var g fbGo
 	r := rand.New(rand.NewPCG(22, 3))
 	gen := fbGen{r}
-	for range 200 {
+	for i := 0; i < 200; i++ {
 		rec := gen.rec()
 		rec.blocks = rec.blocks[:1]
 		chooseCap(t, &g, rec, 2)

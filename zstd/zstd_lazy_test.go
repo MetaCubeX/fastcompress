@@ -3,12 +3,12 @@ package zstd
 import (
 	"bytes"
 	"fmt"
-	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -18,7 +18,7 @@ func TestRowGetMatchMask(t *testing.T) {
 	r := rand.New(rand.NewPCG(3, 4))
 	row := make([]byte, 64)
 	for _, rowEntries := range []uint32{16, 32, 64} {
-		for range 2000 {
+		for j := 0; j < 2000; j++ {
 			for i := range row {
 				row[i] = byte(r.IntN(4)) // few values: many matches
 			}
@@ -101,7 +101,7 @@ func TestRowHashSaltNeutral(t *testing.T) {
 		c := compress2Case{level: tc.level}
 		want := creftest.Run(t, src, c.crefArgs("compress")...)
 		cc := c.newCCtx(t)
-		for i := range 4 {
+		for i := 0; i < 4; i++ {
 			ms := &cc.blockState.matchState
 			ms.hashSalt = r.Uint64()
 			ms.hashSaltEntropy = r.Uint32()

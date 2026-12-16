@@ -5,10 +5,10 @@ import (
 	"compress/flate"
 	"encoding/hex"
 	"fmt"
-	"math/rand/v2"
 	"testing"
 	"time"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
 )

@@ -2,10 +2,11 @@ package huf
 
 import (
 	"bytes"
-	"math/rand/v2"
 	"strconv"
 	"testing"
 
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
 	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
 )
 
@@ -46,7 +47,7 @@ func synthetic() map[string][]byte {
 	// geometric distribution -> deep unlimited tree
 	geo := make([]byte, 0, 100000)
 	for s := 0; s < 40; s++ {
-		cnt := 100000 >> min(s/2+1, 16)
+		cnt := 100000 >> compat.Min(s/2+1, 16)
 		for i := 0; i < cnt/2+1 && len(geo) < cap(geo); i++ {
 			geo = append(geo, byte(s))
 		}

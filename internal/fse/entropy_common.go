@@ -8,6 +8,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"math/bits"
+
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 )
 
 // Decoder-side errors, mirroring the C error codes returned at the same points.
@@ -49,7 +51,7 @@ func ReadNCount(norm []int16, maxSV *uint, hb []byte) (tableLog uint, size int, 
 	read := func(p int) uint32 { return binary.LittleEndian.Uint32(hb[p:]) }
 
 	// init
-	clear(norm[:*maxSV+1]) // all symbols not present in NCount have a frequency of 0
+	compat.Clear(norm[:*maxSV+1]) // all symbols not present in NCount have a frequency of 0
 	bitStream := read(ip)
 	nbBits := int(bitStream&0xF) + MinTableLog // extract tableLog
 	if nbBits > tableLogAbsoluteMax {

@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
 	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
 )
 
@@ -139,7 +140,7 @@ func buildCTableGeneric(ct CTable, norm []int16, maxSymbol, tableLog uint, wksp 
 		position := uint32(0)
 		for symbol := uint(0); symbol < maxSV1; symbol++ {
 			freq := int(norm[symbol])
-			for range freq {
+			for i := 0; i < freq; i++ {
 				tableSymbol[position] = byte(symbol)
 				position = (position + step) & tableMask
 				for position > highThreshold {
@@ -187,7 +188,8 @@ func buildCTableGeneric(ct CTable, norm []int16, maxSymbol, tableLog uint, wksp 
 // stateHalfSwap is 1 on big-endian machines, where the u16 at an even
 // index of a state-table word holds the odd state (its high half).
 var stateHalfSwap = func() uint16 {
-	if binary.NativeEndian.Uint16([]byte{1, 0}) == 1 {
+	one := uint16(1)
+	if *(*byte)(unsafe.Pointer(&one)) == 1 {
 		return 0
 	}
 	return 1
@@ -329,7 +331,7 @@ func WriteNCount(dst []byte, norm []int16, maxSymbol, tableLog uint) (int, error
 func minTableLog(srcSize int, maxSymbol uint) uint {
 	minBitsSrc := highbit32(uint32(srcSize)) + 1
 	minBitsSymbols := highbit32(uint32(maxSymbol)) + 2
-	return min(minBitsSrc, minBitsSymbols)
+	return compat.Min(minBitsSrc, minBitsSymbols)
 }
 
 // OptimalTableLogInternal. srcSize must be > 1 (RLE otherwise).
@@ -347,8 +349,8 @@ func OptimalTableLogInternal(maxTableLog uint, srcSize int, maxSymbol, minus uin
 	if minBits > tableLog {
 		tableLog = minBits // need a minimum to safely represent all symbols
 	}
-	tableLog = max(tableLog, MinTableLog)
-	tableLog = min(tableLog, MaxTableLog)
+	tableLog = compat.Max(tableLog, MinTableLog)
+	tableLog = compat.Min(tableLog, MaxTableLog)
 	return tableLog
 }
 

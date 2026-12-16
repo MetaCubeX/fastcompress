@@ -102,7 +102,7 @@ func TestTransportRealServer(t *testing.T) {
 			client := &http.Client{Transport: Transport(&http.Transport{DisableCompression: true}, tc.opts...)}
 			req, _ := http.NewRequest("GET", srv.URL, nil)
 			req.Header.Set("X-Mine", "1")
-			for range 3 { // the second and third use pooled decoders
+			for i := 0; i < 3; i++ { // the second and third use pooled decoders
 				resp, err := client.Do(req)
 				if err != nil {
 					t.Fatal(err)
@@ -406,11 +406,12 @@ func TestTransportConcurrent(t *testing.T) {
 	})
 	tr := Transport(parent)
 	var wg sync.WaitGroup
-	for g := range 16 {
+	for g := 0; g < 16; g++ {
+		g := g
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for j := range 20 {
+			for j := 0; j < 20; j++ {
 				i := (g + j) % len(bodies)
 				req, _ := http.NewRequest("GET", "http://example.com/"+string(rune('0'+i)), nil)
 				resp, err := tr.RoundTrip(req)
@@ -522,7 +523,7 @@ func TestTransportReadAfterEOF(t *testing.T) {
 		if got, err := io.ReadAll(resp.Body); err != nil || !bytes.Equal(got, payload) {
 			t.Fatalf("%s: %d bytes, %v", enc, len(got), err)
 		}
-		for range 3 {
+		for i := 0; i < 3; i++ {
 			if n, err := resp.Body.Read(make([]byte, 10)); n != 0 || err != io.EOF {
 				t.Errorf("%s: Read after EOF = %d, %v", enc, n, err)
 			}

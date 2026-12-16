@@ -2,8 +2,7 @@
 // DEFLATE-family packages (internal/deflate, flate, gzip, zlib) and their
 // comparison against the libdeflate reference.
 //
-// It imports only the standard library, so any package may use it without
-// creating a dependency cycle.
+// It depends only on the standard library and internal compatibility helpers.
 //
 // Determinism guarantee: Cases returns byte-identical data on every call.
 // Every generator draws only PCG Uint64 values from a math/rand/v2 PCG seeded
