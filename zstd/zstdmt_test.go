@@ -167,6 +167,7 @@ type zmtStreamCase struct {
 // two streams.
 func TestCrefMTStream(t *testing.T) {
 	cases := []zmtStreamCase{
+		{sc: streamCase{level: 3, windowLog: 17, checksum: true, flushEvery: 5}, size: 3<<20 + 1, workers: 1},                   // one worker, multiple jobs
 		{sc: streamCase{level: 3, windowLog: 17, checksum: true}, size: 100 << 10, workers: 4},                                  // unknown size, one small job
 		{sc: streamCase{level: 3, windowLog: 17, checksum: true, pledged: 400 << 10}, size: 400 << 10, workers: 4},              // pledged <= 512 KiB: single-threaded
 		{sc: streamCase{level: 1, windowLog: 17, checksum: true}, size: 3 << 20, workers: 2},                                    // exactly 3 jobs
@@ -265,9 +266,6 @@ func TestCrefMTWorkersIndependent(t *testing.T) {
 			} else if !bytes.Equal(out, ref) {
 				t.Fatalf("L%d: C with %d workers differs from 1 worker", level, n)
 			}
-			if n == 1 {
-				continue // n = 1 is single-threaded in the Encoder
-			}
 			got := newTestEncoder(t, zmtOpts(level, 17, true, n)...).EncodeAll(src, nil)
 			if !bytes.Equal(got, ref) {
 				t.Fatalf("L%d: Go with %d workers differs from C%s", level, n, firstDiff(got, ref))
@@ -277,7 +275,7 @@ func TestCrefMTWorkersIndependent(t *testing.T) {
 }
 
 // TestMTDeterministic checks that the output does not depend on the
-// number of workers or on scheduling: 2, 3 and 8 workers, the Writer (a
+// number of workers or on scheduling: 1, 2, 3 and 8 workers, the Writer (a
 // slow io.Writer and random writes and flushes, so that jobs complete in
 // varying orders) and EncodeAll, repeated; and that the frames decode.
 // Small enough for the race detector.
@@ -289,7 +287,7 @@ func TestMTDeterministic(t *testing.T) {
 	src := asyncTestData(n, 21)
 	var wantAll, wantStream []byte
 	for rep := 0; rep < 2; rep++ {
-		for _, w := range []int{2, 3, 8} {
+		for _, w := range []int{1, 2, 3, 8} {
 			e := newTestEncoder(t, zmtOpts(3, 17, true, w)...)
 			all := e.EncodeAll(src, nil)
 			var buf bytes.Buffer
@@ -345,21 +343,25 @@ func TestMTConcurrentEncodeAll(t *testing.T) {
 	}
 }
 
-// TestMTConcurrencyOne checks that WithConcurrentBlocks has no effect with
-// WithEncoderConcurrency(1): the output is single-threaded.
+// TestMTConcurrencyOne distinguishes C's synchronous mode (nbWorkers = 0)
+// from zstdmt with a single worker (nbWorkers = 1).
 func TestMTConcurrencyOne(t *testing.T) {
 	src := asyncTestData(2<<20, 23)
-	st := newTestEncoder(t, WithEncoderZstdLevel(3), WithWindowSize(1<<17))
+	st := newTestEncoder(t, WithEncoderZstdLevel(3), WithWindowSize(1<<17), WithEncoderConcurrency(1))
 	one := newTestEncoder(t, zmtOpts(3, 17, true, 1)...)
-	if one.o.nbWorkers() != 0 {
-		t.Fatal("nbWorkers with concurrency 1")
+	if st.o.nbWorkers() != 0 || st.async() {
+		t.Fatal("concurrency 1 without concurrent blocks must be synchronous")
 	}
-	if !bytes.Equal(one.EncodeAll(src, nil), st.EncodeAll(src, nil)) {
-		t.Fatal("EncodeAll with concurrency 1 differs from single-threaded")
+	if got := one.o.nbWorkers(); got != 1 {
+		t.Fatalf("nbWorkers = %d, want 1", got)
 	}
-	mt := newTestEncoder(t, zmtOpts(3, 17, true, 2)...)
-	if bytes.Equal(mt.EncodeAll(src, nil), st.EncodeAll(src, nil)) {
-		t.Fatal("zstdmt output equals the single-threaded output: zstdmt not used")
+	got := one.EncodeAll(src, nil)
+	if bytes.Equal(got, st.EncodeAll(src, nil)) {
+		t.Fatal("expected different synchronous and zstdmt frames for this input")
+	}
+	two := newTestEncoder(t, zmtOpts(3, 17, true, 2)...)
+	if !bytes.Equal(got, two.EncodeAll(src, nil)) {
+		t.Fatal("one and two workers produced different zstdmt frames")
 	}
 }
 
@@ -591,8 +593,8 @@ func TestMTEmptyAndSmall(t *testing.T) {
 
 // BenchmarkEncoderConcurrentBlocks streams the first 64 MiB of silesia.tar
 // (MTBENCH_MB overrides the size) of unknown size through the Writer, as
-// `zstd -T<n> < file` does, with zstdmt and GOMAXPROCS workers ("mt", at
-// least 2; -cpu sets it, run under taskset to bind the cores) and single-threaded
+// `zstd -T<n> < file` does, with zstdmt and GOMAXPROCS workers ("mt",
+// -cpu sets the count, run under taskset to bind the cores) and single-threaded
 // ("st"), at levels 1, 3, 9 and 19. With MTBENCH_OUT set to a directory,
 // the last frame of each is written to it (L<level>-<mode>.zst), to compare
 // with the zstd CLI's.
@@ -605,12 +607,7 @@ func BenchmarkEncoderConcurrentBlocks(b *testing.B) {
 	for _, level := range []int{1, 3, 9, 19} {
 		for _, mode := range []string{"mt", "st"} {
 			b.Run(fmt.Sprintf("L%d/%s", level, mode), func(b *testing.B) {
-				opts := []EOption{WithEncoderZstdLevel(level), WithEncoderConcurrency(runtime.GOMAXPROCS(0))}
-				if mode == "mt" {
-					// At least 2 workers: with 1, WithConcurrentBlocks is off.
-					opts = []EOption{WithEncoderZstdLevel(level), WithEncoderConcurrency(max(2, runtime.GOMAXPROCS(0))), WithConcurrentBlocks(true)}
-				}
-				e := newTestEncoder(b, opts...)
+				e := newTestEncoder(b, WithEncoderZstdLevel(level), WithConcurrentBlocks(mode == "mt"))
 				var out bytes.Buffer
 				w := &countWriter{w: io.Discard}
 				dir := os.Getenv("MTBENCH_OUT")

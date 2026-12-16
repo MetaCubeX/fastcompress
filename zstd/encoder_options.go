@@ -33,15 +33,11 @@ const (
 //	WithNoEntropyCompression     ZSTD_c_literalCompressionMode = ZSTD_ps_disable
 //	WithAllLitEntropyCompression ZSTD_c_literalCompressionMode = ZSTD_ps_enable
 //	                             (false: ZSTD_ps_auto, the level's default)
-//	WithEncoderConcurrency       ZSTD_c_nbWorkers = n with WithConcurrentBlocks
-//	                             and n > 1, else none (nbWorkers = 0); the value
-//	                             caps concurrent EncodeAll calls; above 1 the
-//	                             Writer compresses in the background
-//	WithConcurrentBlocks         ZSTD_c_nbWorkers = WithEncoderConcurrency's n
-//	                             (if n > 1): C's multithreaded compressor
-//	                             (zstdmt) for the Writer and for EncodeAll
-//	                             above 512 KiB; ZSTD_c_jobSize and
-//	                             ZSTD_c_overlapLog keep C's defaults
+//	WithEncoderConcurrency       caps concurrent EncodeAll calls and sets the
+//	                             worker count for WithConcurrentBlocks
+//	WithConcurrentBlocks         ZSTD_c_nbWorkers = n when enabled, 0 otherwise
+//	                             ZSTD_c_jobSize and ZSTD_c_overlapLog keep
+//	                             C's defaults
 //	WithEncoderDictDelete        removes the dictionary (no C call)
 //	WithLowerEncoderMem          none; accepted, no effect on output
 //	WithHugePages                none (not a klauspost option); speed only
@@ -79,11 +75,10 @@ type encoderOptions struct {
 	dictID       uint32 // WithEncoderDictRaw: the ID written into frame headers
 }
 
-// nbWorkers is C's ZSTD_c_nbWorkers for o: WithEncoderConcurrency's n
-// with WithConcurrentBlocks and n > 1 (clamped to C's
-// ZSTDMT_NBWORKERS_MAX), else 0 (single-threaded).
+// C's ZSTD_c_nbWorkers selects zstdmt even with one worker.
+// Only zero disables job-based compression.
 func (o *encoderOptions) nbWorkers() int {
-	if !o.concBlocks || o.maxEncodeAll <= 1 {
+	if !o.concBlocks {
 		return 0
 	}
 	return min(o.maxEncodeAll, mtNbWorkersMax)
@@ -118,31 +113,18 @@ func WithEncoderCRC(b bool) EOption {
 	return func(o *encoderOptions) error { o.checksum = b; return nil }
 }
 
-// WithEncoderConcurrency will set the concurrency,
-// meaning the maximum number of encoders to run concurrently.
-// The value supplied must be at least 0.
-// When a value of 0 is provided GOMAXPROCS will be used.
-// For streams, setting a value of 1 will disable async compression.
-// By default this will be set to GOMAXPROCS.
+// WithEncoderConcurrency sets the maximum number of concurrent EncodeAll
+// calls. Further calls wait for a free compression context. The streaming
+// Writer has its own context. Zero selects GOMAXPROCS (the default).
 // Cannot be changed with ResetWithOptions.
 //
-// Each EncodeAll call holds one compression context and runs on its
-// caller's goroutine (C: ZSTD_c_nbWorkers = 0); at most n calls hold one at
-// once, and further calls wait. This bounds the memory concurrent EncodeAll
-// calls use. The streaming Writer's single context is not counted. With
-// n > 1 the stream is async (see Encoder): its single context compresses on
-// a background goroutine, one buffer at a time, while Write fills the next
-// (C: still ZSTD_c_nbWorkers = 0, the same ZSTD_compressStream2 calls); with
-// n = 1 it compresses on the caller's goroutine. Without
-// WithConcurrentBlocks the value never changes the output.
+// By default, each EncodeAll call runs on its caller's goroutine. The
+// Writer compresses synchronously for n = 1 and on a background goroutine
+// for n > 1. Both use C's ZSTD_c_nbWorkers = 0 and produce the same output.
 //
-// With WithConcurrentBlocks(true) and n > 1, n is C's ZSTD_c_nbWorkers (at
-// most 256, C's limit; 64 on 32-bit platforms): the Writer, and each
-// EncodeAll call of more than 512 KiB, run C's multithreaded compressor
-// with n workers. Its output differs from the single-threaded one, but not
-// between values of n above 1. With n = 1 the flag has no effect: C's
-// nbWorkers = 1 would give the multithreaded output on one worker, but
-// klauspost's n = 1 means synchronous, so this port stays single-threaded.
+// WithConcurrentBlocks(true) also uses n as C's ZSTD_c_nbWorkers, capped
+// at 256 (64 on 32-bit platforms). Even n = 1 selects zstdmt with one
+// worker. See WithConcurrentBlocks for the input size threshold.
 func WithEncoderConcurrency(n int) EOption {
 	return func(o *encoderOptions) error {
 		if n < 0 {
@@ -156,24 +138,22 @@ func WithEncoderConcurrency(n int) EOption {
 	}
 }
 
-// WithConcurrentBlocks enables job-based parallel compression for streams.
-// When enabled and concurrent > 1, input is split into large sections (jobs)
-// that are compressed simultaneously by multiple goroutines.
+// WithConcurrentBlocks enables C's job-based compressor (zstdmt) for the
+// Writer and EncodeAll. It is disabled by default. WithEncoderConcurrency
+// sets the number of workers. A single worker uses the same job boundaries
+// as multiple workers.
 // Cannot be changed with ResetWithOptions.
 //
-// C: ZSTD_c_nbWorkers = n, the WithEncoderConcurrency value, when n > 1
-// (with n = 1, or false, nbWorkers = 0). The Writer, and EncodeAll for
-// inputs above 512 KiB (C's ZSTD_compress2 then runs zstdmt too), produce
-// C's multithreaded output: the input is cut into jobs (C's default
-// ZSTD_c_jobSize: 4 times the window, at least 1 MiB; 1 MiB to 1 GiB) that
-// are compressed independently, each starting from the end of the previous
-// one (C's default ZSTD_c_overlapLog: from 1/8 of the window at the fastest
-// levels to the whole window at level 22), on up to n goroutines. The
-// output is byte-identical to C v1.5.7 with ZSTD_c_nbWorkers set, for any
-// n > 1, and differs from the single-threaded output (it is usually
-// slightly larger). Memory grows with n: C's round input buffer of about
-// (n + 3) jobs, plus up to n job contexts. C's rsyncable mode is not
-// available.
+// As in C, a known input size of 512 KiB or less (EncodeAll or
+// ResetContentSize) bypasses zstdmt. A size hint alone leaves it enabled.
+// Otherwise the output matches C v1.5.7 for every ZSTD_c_nbWorkers >= 1
+// and can differ from synchronous compression.
+//
+// C's default jobs are typically four times the window size. Each job
+// starts with an overlap from the previous job, ranging from 1/8 of the
+// window at the fastest levels to the whole window at level 22. With n
+// workers the round input buffer holds about n + 3 jobs, and up to n job
+// contexts are allocated. C's rsyncable mode is unavailable.
 func WithConcurrentBlocks(b bool) EOption {
 	return func(o *encoderOptions) error { o.concBlocks = b; return nil }
 }

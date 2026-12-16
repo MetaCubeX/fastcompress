@@ -139,9 +139,9 @@ What you may notice:
 - **Two encoder options are accepted and do nothing:** `WithLowerEncoderMem`
   and `WithSingleSegment`. All the other options, and all the decoder
   options, have an effect.
-- **`WithConcurrentBlocks(true)` runs C's multithreaded compressor.** Its
-  output is the same for any worker count, but it is not the single-threaded
-  output.
+- **`WithConcurrentBlocks(true)` runs C's multithreaded compressor.** One
+  worker produces the same frames as multiple workers. For synchronous
+  compression use `WithEncoderConcurrency(1)` with concurrent blocks off.
 - **The streaming `Writer` compresses in the background**, as klauspost's
   does, so an error of your `io.Writer` can come from a later `Write`,
   `ReadFrom`, `Flush` or `Close`.
@@ -255,21 +255,19 @@ is bounded by `WithDecoderMaxMemory`. CI enforces this:
   default.
 - `WithSingleSegment` is accepted and ignored: the frame header follows C's
   automatic choice, so output stays identical to C.
-- `WithConcurrentBlocks(true)` with `WithEncoderConcurrency(n)`, `n > 1`, is
-  C's multithreaded compressor (zstdmt, `ZSTD_c_nbWorkers = n`) for the
-  streaming Writer and for `EncodeAll` inputs above 512 KiB: the input is cut
-  into C's jobs (`ZSTD_c_jobSize` and `ZSTD_c_overlapLog` at C's defaults)
-  that up to `n` goroutines compress at once. The output is byte-identical to
-  C v1.5.7 with `nbWorkers` set, and the same for every `n > 1` (C's is the
-  same for every `nbWorkers >= 1`), but it is not the single-threaded output.
-  With `n = 1` the flag has no effect. C's rsyncable mode is not available.
-  `WithLowerEncoderMem` is accepted and has no effect. Without
-  `WithConcurrentBlocks`, encoding is single-threaded per call (C's
-  `nbWorkers = 0`): `WithEncoderConcurrency(n)` caps the number of concurrent
-  `EncodeAll` calls; with `n > 1` (the default on multi-core machines) the
-  streaming Writer compresses on a background goroutine while `Write` fills
-  the next 512 KiB buffer, as klauspost's does. The output is byte-identical
-  either way, and `n = 1` keeps the stream synchronous.
+- `WithConcurrentBlocks(true)` selects C's job-based compressor (zstdmt).
+  `WithEncoderConcurrency(n)` sets `ZSTD_c_nbWorkers`. Even with one worker,
+  the Writer and `EncodeAll` use C's default job size and overlap. The
+  output matches libzstd v1.5.7 for every `nbWorkers >= 1`. As in C,
+  `EncodeAll` and `ResetContentSize` bypass zstdmt for known sizes of
+  512 KiB or less. A size hint alone leaves zstdmt enabled.
+  C's rsyncable mode is unavailable.
+- With concurrent blocks off (the default), `ZSTD_c_nbWorkers = 0`.
+  `WithEncoderConcurrency(1)` keeps the Writer synchronous. For `n > 1`
+  a background goroutine compresses while `Write` fills the next 512 KiB
+  buffer. Both produce the same bytes. In either mode the concurrency
+  setting also caps simultaneous `EncodeAll` calls.
+  `WithLowerEncoderMem` is accepted and has no effect.
 - `BuildDict` returns C's `ZDICT_finalizeDictionary` output. Non-zero
   `Offsets` replace C's starting repcodes {1, 4, 8} (the history is
   zero-padded in front up to the largest); `CompatV155` changes nothing, as

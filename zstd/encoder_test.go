@@ -497,6 +497,7 @@ func TestEncoderSrcSizeHintCref(t *testing.T) {
 	}{
 		{3, 8000, 0, false},
 		{17, 1 << 20, 0, false},
+		{22, len(src), 1, false},
 		{22, len(src), 2, false},
 		{3, 1 << 16, 2, false},
 		{7, 1 << 20, 0, true},

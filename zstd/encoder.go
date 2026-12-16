@@ -28,13 +28,11 @@ import (
 // at once, and ResetWithOptions must not run while EncodeAll calls are
 // running.
 //
-// With WithConcurrentBlocks and WithEncoderConcurrency(n) above 1, the
-// stream is C's multithreaded compressor with ZSTD_c_nbWorkers = n
-// (zstdmt): the input is cut into jobs of several MiB that n goroutines
-// compress at once, and the output is C's with nbWorkers set. C's output
-// is the same for every nbWorkers >= 1 (and so is this port's: it never
-// depends on n or on scheduling), but it differs from the single-threaded
-// output. Write copies the input into the jobs' buffer and returns, unless
+// WithConcurrentBlocks(true) selects C's multithreaded compressor (zstdmt).
+// WithEncoderConcurrency(n) sets ZSTD_c_nbWorkers. Up to n goroutines
+// compress jobs of several MiB each. The output matches C for every
+// nbWorkers >= 1 and is independent of scheduling and worker count.
+// Write copies the input into the jobs' buffer and returns, unless
 // all of it is in use by jobs not yet done; the output of the jobs is
 // written to the io.Writer, in order, by Write, Flush and Close. Flush and
 // Close wait for the jobs they need. A frame whose pledged size
@@ -192,7 +190,7 @@ func configureParams(c *cctx, o *encoderOptions) {
 }
 
 // EncodeAll will encode all input in src and append it to dst.
-// This function can be called concurrently, but each call will only run on a single goroutine.
+// This function can be called concurrently.
 // If empty input is given, nothing is returned, unless WithZeroFrames is specified.
 // Encoded blocks can be concatenated and the result will be the combined input stream.
 // Data compressed with EncodeAll can be decoded with the Decoder,
@@ -207,10 +205,9 @@ func configureParams(c *cctx, o *encoderOptions) {
 // most WithEncoderConcurrency calls hold a context at once; further calls
 // wait for one to finish.
 //
-// With WithConcurrentBlocks (and WithEncoderConcurrency(n) above 1), an
-// input of more than 512 KiB is C's ZSTD_compress2 with ZSTD_c_nbWorkers =
-// n: zstdmt splits it into jobs that n goroutines compress (see Encoder).
-// Each concurrent call then uses its own n workers and job buffers.
+// WithConcurrentBlocks(true) uses zstdmt for inputs above 512 KiB.
+// Each concurrent call has its own workers and job buffers, even with
+// WithEncoderConcurrency(1).
 func (e *Encoder) EncodeAll(src, dst []byte) []byte {
 	if e.cctxs == nil {
 		panic(errEncoderZero)
