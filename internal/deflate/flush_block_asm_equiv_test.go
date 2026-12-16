@@ -9,8 +9,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/guardmem"
 )
 
 // Assembly equivalence of writeSequencesAsm (flush_block_amd64.s) with the Go

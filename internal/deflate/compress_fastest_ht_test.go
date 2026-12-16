@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 // The matchfinder code written out in deflateCompressFastest against the

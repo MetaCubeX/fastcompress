@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
 )
 
 // Stress suite (task T1.3): trailing bytes, slow-decompression streams,

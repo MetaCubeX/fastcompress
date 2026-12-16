@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/adler32"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/adler32"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
 )
 
 // Tests of the gzip and zlib container layers (gzip.go, zlib.go,

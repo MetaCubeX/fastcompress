@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
 )
 
 // diffCompress compresses src at level with a CompressBound-sized buffer

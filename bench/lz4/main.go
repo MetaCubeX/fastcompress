@@ -34,8 +34,8 @@ import (
 	"os"
 	"time"
 
+	"github.com/metacubex/fastcompress/lz4"
 	plz4 "github.com/pierrec/lz4/v4"
-	"github.com/vahid-sohrabloo/fastcompress/lz4"
 )
 
 func main() {

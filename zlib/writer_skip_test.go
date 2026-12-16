@@ -12,9 +12,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	pkg "github.com/vahid-sohrabloo/fastcompress/zlib"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	pkg "github.com/metacubex/fastcompress/zlib"
 )
 
 // skipSetter is the incompressible-data shortcut's methods, which the

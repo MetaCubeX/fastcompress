@@ -10,9 +10,9 @@ import (
 	"math/bits"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
+	"github.com/metacubex/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/hist"
 )
 
 // Table-size limits. C: fse.h (FSE_MAX_MEMORY_USAGE 14, FSE_DEFAULT_MEMORY_USAGE 13).

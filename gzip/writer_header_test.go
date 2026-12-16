@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // headerCases are Headers to compare with the standard library's writer.

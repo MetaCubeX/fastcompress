@@ -8,8 +8,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/guardmem"
 )
 
 // Assembly equivalence of minCostPathAsm (levels 10..12) with the Go loop

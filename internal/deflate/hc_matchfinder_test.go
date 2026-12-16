@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // hcmfHash is ldref dump-hcmf's FNV-1a 64 over hash3_tab, hash4_tab and

@@ -3,8 +3,8 @@
 package fse
 
 import (
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
-	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+	"github.com/metacubex/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/cpu"
 )
 
 // useFSEDecompressAsm selects the assembly decoding loops of

@@ -2,7 +2,7 @@
 
 package zstd
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useSeqDecAsm selects the assembly sequence fast loop, which needs BMI2
 // (SHLX, SHRX, BZHI). Without it decompressSequencesBody's Go loop runs

@@ -1,6 +1,6 @@
 package lz4
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/compat"
+import "github.com/metacubex/fastcompress/internal/compat"
 
 // Keep the Go 1.21 builtin spellings in the codec.
 func min[T compat.Integer](a, b T) T { return compat.Min(a, b) }

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 func TestZipMethods(t *testing.T) {

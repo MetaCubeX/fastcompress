@@ -27,8 +27,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 type input struct {

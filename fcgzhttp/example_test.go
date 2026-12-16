@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"strings"
 
-	"github.com/vahid-sohrabloo/fastcompress/fcgzhttp"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/fcgzhttp"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 func Example() {

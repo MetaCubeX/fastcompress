@@ -7,10 +7,10 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/fse"
 )
 
 // hufStream is one Huffman-compressed input: the table description

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // asyncTestData returns n bytes alternating compressible text and random

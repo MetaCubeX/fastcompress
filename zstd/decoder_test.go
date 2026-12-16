@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 func newTestDecoder(t testing.TB, opts ...DOption) *Decoder {

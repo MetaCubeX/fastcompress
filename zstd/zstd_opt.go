@@ -11,9 +11,9 @@ package zstd
 import (
 	"encoding/binary"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/hist"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 const (

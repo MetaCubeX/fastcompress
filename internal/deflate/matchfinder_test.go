@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 func TestLzHashGolden(t *testing.T) {

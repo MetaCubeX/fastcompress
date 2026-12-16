@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/zlib"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/zlib"
 )
 
 // zlib-specific behaviour (the shared tests are in api_test.go).

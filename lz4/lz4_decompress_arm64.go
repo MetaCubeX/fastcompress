@@ -2,7 +2,7 @@
 
 package lz4
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useDecAsm selects the assembly fast loop of the block decoder (baseline
 // arm64 instructions only).

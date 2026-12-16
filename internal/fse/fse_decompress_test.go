@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // randomNorm returns a normalized distribution over maxSymbol+1 symbols at

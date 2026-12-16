@@ -7,7 +7,7 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 // BenchmarkCorpusBuckets compresses every file of each bucket directory

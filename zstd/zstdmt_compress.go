@@ -40,7 +40,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // C: zstdmt_compress.h constants (64-bit values; 32-bit in parentheses).

@@ -7,8 +7,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 // TransportOption configures Transport.

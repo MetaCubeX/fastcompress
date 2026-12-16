@@ -5,7 +5,7 @@ package deflate
 import (
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+	"github.com/metacubex/fastcompress/internal/cpu"
 )
 
 // useWriteSequencesAsm selects writeSequencesAsm for the sequence output of

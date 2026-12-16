@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	pcg "github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	pcg "github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // math/rand.Zipf draws Float64 values by dividing Int63 by 2^63.

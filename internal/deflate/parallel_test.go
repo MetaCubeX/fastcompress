@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
 )
 
 // Parallel differential cases and the test tiers (scripts/README-deflate-tests.md).

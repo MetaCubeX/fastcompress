@@ -29,7 +29,7 @@ import (
 	"testing"
 
 	kzstd "github.com/klauspost/compress/zstd"
-	ozstd "github.com/vahid-sohrabloo/fastcompress/zstd"
+	ozstd "github.com/metacubex/fastcompress/zstd"
 )
 
 var streamData = sync.OnceValues(func() ([]byte, error) {

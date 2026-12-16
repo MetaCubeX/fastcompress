@@ -9,10 +9,10 @@ import (
 	"errors"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/hist"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // symbolEncodingTypeStats holds the finalized symbol encoding types and the

@@ -2,7 +2,7 @@
 
 package zstd
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useHcAsm selects the assembly hash-chain lazy parser (lazyHc*).
 var useHcAsm bool

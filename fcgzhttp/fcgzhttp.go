@@ -148,8 +148,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 // The level ranges New accepts.

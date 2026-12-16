@@ -6,9 +6,9 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/guardmem"
 )
 
 // Assembly equivalence of fastestLoopAsm (compress_fastest_amd64.s) with the

@@ -17,11 +17,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	pkg "github.com/vahid-sohrabloo/fastcompress/zlib"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	pkg "github.com/metacubex/fastcompress/zlib"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // writerChunk is the Writer's documented chunk size.

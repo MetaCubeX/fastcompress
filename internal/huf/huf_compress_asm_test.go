@@ -6,8 +6,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // hufVariant is one assembly stream writer (hufAsmVariants lists them per

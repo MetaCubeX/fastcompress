@@ -5,7 +5,7 @@ import (
 	"io"
 	"sync"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // Frame decoding (C: LZ4F_decompress and LZ4F_decodeHeader in lz4frame.c,

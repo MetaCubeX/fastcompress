@@ -6,8 +6,8 @@ package appendbuf
 import (
 	"math"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // DefaultMaxOutput is the output limit of a zero Limit (1 GiB). It must

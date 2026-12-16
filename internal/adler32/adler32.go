@@ -7,7 +7,7 @@
 // libdeflate's portable implementation does.
 package adler32
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/compat"
+import "github.com/metacubex/fastcompress/internal/compat"
 
 // Init is the Adler-32 of the empty string, the value to start Update from.
 // C: libdeflate_adler32(..., NULL, ...) returns it ("Return initial value").

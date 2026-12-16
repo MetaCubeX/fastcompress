@@ -6,7 +6,7 @@ package zstd
 import (
 	"encoding/binary"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 // noCompressLiterals writes a raw literals section.

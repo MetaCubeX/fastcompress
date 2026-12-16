@@ -6,8 +6,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflatetest"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/deflatetest"
 )
 
 // corpusCase returns the bytes of the deflatetest case named name.

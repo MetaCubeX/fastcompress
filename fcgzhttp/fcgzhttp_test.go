@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 // payload is about 300 KB of text that compresses well, so every level

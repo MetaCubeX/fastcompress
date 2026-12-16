@@ -2,7 +2,7 @@
 
 package huf
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useHufDTableX1Asm selects the assembly sort and fill of the single-symbol
 // decoding table (baseline amd64).

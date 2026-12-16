@@ -10,7 +10,7 @@ import (
 	"encoding/binary"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/bitstream"
 )
 
 // maxSymbolValue. C: fse.h:FSE_MAX_SYMBOL_VALUE

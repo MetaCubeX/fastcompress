@@ -21,7 +21,7 @@ import (
 	"time"
 
 	kzstd "github.com/klauspost/compress/zstd"
-	ozstd "github.com/vahid-sohrabloo/fastcompress/zstd"
+	ozstd "github.com/metacubex/fastcompress/zstd"
 )
 
 type codec struct {

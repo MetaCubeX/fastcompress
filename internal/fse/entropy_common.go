@@ -9,7 +9,7 @@ import (
 	"errors"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 // Decoder-side errors, mirroring the C error codes returned at the same points.

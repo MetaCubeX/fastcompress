@@ -2,7 +2,7 @@
 
 package huf
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useHufAsm selects the assembly Huffman stream writer (baseline arm64).
 var useHufAsm bool

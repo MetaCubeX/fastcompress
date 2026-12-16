@@ -5,7 +5,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // The frame format of lz4frame.c (lz4 v1.11.1, Copyright (c) Yann Collet,

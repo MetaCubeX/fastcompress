@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
-	"github.com/vahid-sohrabloo/fastcompress/internal/guardmem"
+	"github.com/metacubex/fastcompress/internal/cpu"
+	"github.com/metacubex/fastcompress/internal/guardmem"
 )
 
 // TestHUFFastArgsLayout checks the offsets huf_decompress_{amd64,arm64}.s use:

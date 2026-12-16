@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/appendbuf"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/internal/appendbuf"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // Compression levels. NoCompression, BestSpeed, BestCompression and

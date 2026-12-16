@@ -8,7 +8,7 @@ import (
 	"log"
 	"strings"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/metacubex/fastcompress/flate"
 )
 
 // Stream data through a Writer, flushing after the first message so a

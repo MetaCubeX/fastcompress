@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 var seeds = []uint64{0, 1, 0x9E3779B185EBCA87}

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // jsonLike returns n bytes of compact JSON shaped like an OpenRTB bid

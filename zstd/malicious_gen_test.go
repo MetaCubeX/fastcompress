@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/fse"
 )
 
 // The malicious decode corpus: inputs built by byte surgery on valid frames

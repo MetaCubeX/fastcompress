@@ -25,7 +25,7 @@ import (
 	"testing"
 
 	"github.com/klauspost/compress/gzhttp"
-	"github.com/vahid-sohrabloo/fastcompress/fcgzhttp"
+	"github.com/metacubex/fastcompress/fcgzhttp"
 )
 
 type bucket struct {

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
-	"github.com/vahid-sohrabloo/fastcompress/internal/adler32"
+	"github.com/metacubex/fastcompress/flate"
+	"github.com/metacubex/fastcompress/internal/adler32"
 )
 
 // HuffmanOnly is the level of a Writer that uses no matches, only Huffman

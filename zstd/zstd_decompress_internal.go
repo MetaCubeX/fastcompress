@@ -1,8 +1,8 @@
 package zstd
 
 import (
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // Objects and definitions shared within the decoder.

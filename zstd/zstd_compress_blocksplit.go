@@ -5,9 +5,9 @@
 package zstd
 
 import (
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/hist"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 // hufSizeT is a HUF function's size_t result: the size, or C's error code

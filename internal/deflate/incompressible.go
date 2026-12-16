@@ -88,7 +88,7 @@ import (
 	"math"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/hist"
+	"github.com/metacubex/fastcompress/internal/hist"
 )
 
 const (

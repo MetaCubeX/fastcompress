@@ -4,8 +4,8 @@ import (
 	stdadler "hash/adler32"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // refUpdate is the textbook Adler-32 (RFC 1950 section 8.2, one byte at a

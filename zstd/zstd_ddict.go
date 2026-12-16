@@ -3,10 +3,10 @@ package zstd
 import (
 	"encoding/binary"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // Decoder dictionaries. C: lib/decompress/zstd_ddict.c, and the dictionary

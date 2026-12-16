@@ -7,8 +7,8 @@ import (
 	"io"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/flate"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // A Writer reused through Reset (with and without a dictionary, with

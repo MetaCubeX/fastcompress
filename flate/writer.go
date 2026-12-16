@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // HuffmanOnly is the level of a Writer that uses no matches, only Huffman

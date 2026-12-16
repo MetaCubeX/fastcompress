@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 func newTestEncoder(t testing.TB, opts ...EOption) *Encoder {

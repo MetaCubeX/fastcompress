@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
-	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/cpu"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // withAsm runs fn with every registered assembly routine switched on (when

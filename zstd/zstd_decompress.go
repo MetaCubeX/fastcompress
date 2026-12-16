@@ -6,7 +6,7 @@ import (
 	"math/bits"
 	"sync/atomic"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 // Frame-level decoding. C: lib/decompress/zstd_decompress.c (v1.5.7),

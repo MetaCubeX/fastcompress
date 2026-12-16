@@ -2,7 +2,7 @@
 
 package lz4
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useHCAsm selects the assembly candidate loop of the hash chain search
 // (levels 3 to 12; baseline arm64 instructions only).

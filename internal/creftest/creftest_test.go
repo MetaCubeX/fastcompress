@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 func TestCrefRoundTrip(t *testing.T) {

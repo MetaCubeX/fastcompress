@@ -2,7 +2,7 @@
 
 package zstd
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useDoubleFastAsm selects the assembly main loop of the no-dictionary
 // double-fast match finder (baseline arm64 instructions only).

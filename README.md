@@ -1,7 +1,7 @@
 # fastcompress
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/vahid-sohrabloo/fastcompress.svg)](https://pkg.go.dev/github.com/vahid-sohrabloo/fastcompress)
-[![CI](https://github.com/vahid-sohrabloo/fastcompress/actions/workflows/ci.yml/badge.svg)](https://github.com/vahid-sohrabloo/fastcompress/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/metacubex/fastcompress.svg)](https://pkg.go.dev/github.com/metacubex/fastcompress)
+[![CI](https://github.com/metacubex/fastcompress/actions/workflows/ci.yml/badge.svg)](https://github.com/metacubex/fastcompress/actions/workflows/ci.yml)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
 
 Go ports of three C compression libraries (no cgo, no dependencies), with
@@ -20,7 +20,7 @@ slower (see [BENCHMARKS.md](BENCHMARKS.md)).
 The decoders are written for untrusted input (see [Safety](#safety)).
 
 ```
-go get github.com/vahid-sohrabloo/fastcompress
+go get github.com/metacubex/fastcompress
 ```
 
 ## Speed
@@ -82,9 +82,9 @@ level in the table.
 import (
 	"bytes"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/lz4"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/lz4"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 // zstd: the klauspost/compress/zstd API; output is C zstd's at the same level.
@@ -127,7 +127,7 @@ For zstd, change the import path; the calls stay the same:
 
 ```diff
 -import "github.com/klauspost/compress/zstd"
-+import "github.com/vahid-sohrabloo/fastcompress/zstd"
++import "github.com/metacubex/fastcompress/zstd"
 ```
 
 What you may notice:
@@ -156,7 +156,7 @@ The separate `fcgzhttp` module is HTTP middleware that compresses
 responses with this module's gzip and zstd encoders:
 
 ```go
-import "github.com/vahid-sohrabloo/fastcompress/fcgzhttp"
+import "github.com/metacubex/fastcompress/fcgzhttp"
 
 http.Handle("/", fcgzhttp.Handler(handler)) // defaults
 

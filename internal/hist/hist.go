@@ -2,7 +2,7 @@
 // Meta Platforms, Inc. and affiliates; BSD/GPLv2 dual license).
 package hist
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/compat"
+import "github.com/metacubex/fastcompress/internal/compat"
 
 // MaxSymbolTooSmall is returned by Count (as C returns
 // ERROR(maxSymbolValue_tooSmall)) when src holds a symbol above *maxSymbol.

@@ -7,9 +7,9 @@ import (
 	"io"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/flate"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // The errors of the standard library's gzip.Reader (same texts).

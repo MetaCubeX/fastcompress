@@ -2,7 +2,7 @@
 
 package lz4
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // fastExtAsm reports whether the extDict and dictCtx main loops exist in
 // assembly: not on arm64 (those blocks run the Go loop).

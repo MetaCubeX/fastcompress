@@ -16,7 +16,7 @@ import (
 	"testing"
 
 	kgzip "github.com/klauspost/compress/gzip"
-	fgzip "github.com/vahid-sohrabloo/fastcompress/gzip"
+	fgzip "github.com/metacubex/fastcompress/gzip"
 )
 
 func loadBuckets(tb testing.TB) (names []string, sets map[string][][]byte) {

@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // gzip-specific behaviour (the shared tests are in api_test.go).

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 // roundTripFunc is a parent RoundTripper for tests that need no network.

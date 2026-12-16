@@ -313,7 +313,7 @@ jobs:
           cache-dependency-path: fcgzhttp/go.mod
       - name: Test (declared fastcompress version)
         run: |
-          go mod edit -dropreplace=github.com/vahid-sohrabloo/fastcompress
+          go mod edit -dropreplace=github.com/metacubex/fastcompress
           go test -timeout 30m -short -mod=mod ./...
 
   cross-build:

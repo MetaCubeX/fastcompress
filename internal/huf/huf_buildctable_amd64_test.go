@@ -5,7 +5,7 @@ package huf
 import (
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // histogram fills count[0..maxSym] in one of the shapes

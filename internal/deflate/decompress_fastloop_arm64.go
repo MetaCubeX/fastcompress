@@ -2,7 +2,7 @@
 
 package deflate
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useFastloopAsm selects the assembly fast loop of decompressDefault and
 // decompressStream (decompress_fastloop_arm64.s: baseline ARMv8.0

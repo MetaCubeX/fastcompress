@@ -2,7 +2,7 @@
 
 package deflate
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useFastloopAsm selects the assembly fast loop of decompressDefault and
 // decompressStream, which on amd64 needs BMI2 (SHRX/SHLX/BZHI). Without

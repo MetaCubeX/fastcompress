@@ -7,7 +7,7 @@ import (
 	"io"
 	"testing"
 
-	pkg "github.com/vahid-sohrabloo/fastcompress/flate"
+	pkg "github.com/metacubex/fastcompress/flate"
 )
 
 // The error types have the standard library's texts and work with

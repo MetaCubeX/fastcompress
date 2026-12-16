@@ -3,8 +3,8 @@ package zstd
 import (
 	"encoding/binary"
 
-	"github.com/vahid-sohrabloo/fastcompress/huff0"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/huff0"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 // dictInfo is InspectDictionary's result.

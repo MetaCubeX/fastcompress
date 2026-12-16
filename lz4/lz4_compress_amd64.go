@@ -2,7 +2,7 @@
 
 package lz4
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // fastExtAsm reports whether the extDict and dictCtx main loops
 // (compressFastExtAsm, compressFastDictCtxAsm) exist in assembly.

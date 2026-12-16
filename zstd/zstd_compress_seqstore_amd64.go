@@ -2,7 +2,7 @@
 
 package zstd
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useSeqCodesAsm selects the assembly seqToCodes loop (baseline amd64).
 var useSeqCodesAsm bool

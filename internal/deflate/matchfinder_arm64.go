@@ -2,7 +2,7 @@
 
 package deflate
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useMatchfinderSSE2 selects the NEON matchfinderInitSSE2 /
 // matchfinderRebaseSSE2 (the names are amd64's; C: matchfinder_init_neon

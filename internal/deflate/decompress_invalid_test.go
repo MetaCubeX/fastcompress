@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // Malformed-stream suite (task T1.3). The C programs it ports are

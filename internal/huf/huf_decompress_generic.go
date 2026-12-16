@@ -9,7 +9,7 @@ import (
 	"encoding/binary"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 // decompress4X1FastCLoop decodes 5 symbols per stream per iteration while

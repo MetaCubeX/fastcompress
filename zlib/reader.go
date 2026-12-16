@@ -5,9 +5,9 @@ import (
 	"errors"
 	"io"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
-	"github.com/vahid-sohrabloo/fastcompress/internal/adler32"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/flate"
+	"github.com/metacubex/fastcompress/internal/adler32"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // The errors of the standard library's zlib reader (same texts).

@@ -3,9 +3,9 @@ package zlib
 import (
 	"fmt"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
-	"github.com/vahid-sohrabloo/fastcompress/internal/appendbuf"
-	"github.com/vahid-sohrabloo/fastcompress/internal/deflate"
+	"github.com/metacubex/fastcompress/flate"
+	"github.com/metacubex/fastcompress/internal/appendbuf"
+	"github.com/metacubex/fastcompress/internal/deflate"
 )
 
 // Compression levels, the same as package flate's (and the standard

@@ -3,7 +3,7 @@ package hist
 import (
 	"os"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+	"github.com/metacubex/fastcompress/internal/cpu"
 )
 
 // FASTCOMPRESS_FUZZ_ASM=off|nobmi2|on (scripts/fuzz.sh, .github/workflows/fuzz.yml)

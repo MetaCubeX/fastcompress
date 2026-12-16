@@ -7,9 +7,9 @@ import (
 	"io"
 	"math"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
-	"github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/xxhash"
 )
 
 // BuildDictOptions contains options used for creating a dictionary.

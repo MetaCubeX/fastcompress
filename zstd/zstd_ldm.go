@@ -12,7 +12,7 @@
 
 package zstd
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/xxhash"
+import "github.com/metacubex/fastcompress/internal/xxhash"
 
 const (
 	ldmBucketSizeLog  = 4  // C: zstd_ldm.c:LDM_BUCKET_SIZE_LOG

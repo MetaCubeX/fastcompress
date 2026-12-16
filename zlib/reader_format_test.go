@@ -4,7 +4,7 @@ import (
 	stdzlib "compress/zlib"
 	"io"
 
-	pkg "github.com/vahid-sohrabloo/fastcompress/zlib"
+	pkg "github.com/metacubex/fastcompress/zlib"
 )
 
 // Format-specific parts of the shared Reader tests in reader_test.go (the

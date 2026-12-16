@@ -6,7 +6,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // Format-specific parts of the shared tests in api_test.go (which is the same

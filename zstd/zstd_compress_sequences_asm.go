@@ -5,8 +5,8 @@
 package zstd
 
 import (
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/fse"
 )
 
 // encodeSequences is encodeSequencesGeneric with its main loop in assembly.

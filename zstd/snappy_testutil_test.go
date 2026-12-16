@@ -13,7 +13,7 @@ import (
 	"errors"
 	"hash/crc32"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 const (

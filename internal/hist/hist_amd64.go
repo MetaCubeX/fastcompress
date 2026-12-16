@@ -2,7 +2,7 @@
 
 package hist
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/cpu"
+import "github.com/metacubex/fastcompress/internal/cpu"
 
 // useHistAsm selects the assembly counting loop (baseline amd64).
 var useHistAsm bool

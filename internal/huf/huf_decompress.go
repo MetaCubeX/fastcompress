@@ -16,8 +16,8 @@ import (
 	"encoding/binary"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/bitstream"
+	"github.com/metacubex/fastcompress/internal/compat"
 )
 
 // decoderFastTableLog. C: HUF_DECODER_FAST_TABLELOG

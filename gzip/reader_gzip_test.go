@@ -14,10 +14,10 @@ import (
 	"testing"
 	"time"
 
-	pkg "github.com/vahid-sohrabloo/fastcompress/gzip"
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
+	pkg "github.com/metacubex/fastcompress/gzip"
+	"github.com/metacubex/fastcompress/internal/compat"
 
-	"github.com/vahid-sohrabloo/fastcompress/flate"
+	"github.com/metacubex/fastcompress/flate"
 )
 
 // stdMember writes one member with the standard library's Writer.

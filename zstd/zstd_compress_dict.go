@@ -10,8 +10,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
-	"github.com/vahid-sohrabloo/fastcompress/internal/huf"
+	"github.com/metacubex/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/huf"
 )
 
 // dictContentType. C: zstd.h:ZSTD_dictContentType_e

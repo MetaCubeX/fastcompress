@@ -10,8 +10,8 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/internal/creftest"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/internal/creftest"
 )
 
 // hugeTestInput is every creftest input concatenated (about 3.5 MiB), large

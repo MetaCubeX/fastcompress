@@ -3,7 +3,7 @@ package huf
 import (
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // FuzzReadCTable feeds arbitrary table descriptions to ReadCTable (and so

@@ -3,7 +3,7 @@ package huf
 import (
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 // readStatsRawRef is ReadStats for a raw (4-bit) header with the single

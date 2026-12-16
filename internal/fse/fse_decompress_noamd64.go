@@ -2,7 +2,7 @@
 
 package fse
 
-import "github.com/vahid-sohrabloo/fastcompress/internal/bitstream"
+import "github.com/metacubex/fastcompress/internal/bitstream"
 
 // decompressFast leaves every stream to decompressUsingDTable's Go loops:
 // the assembly is amd64 only.

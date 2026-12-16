@@ -34,8 +34,8 @@ import (
 	"runtime/pprof"
 	"time"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat"
-	"github.com/vahid-sohrabloo/fastcompress/zstd"
+	"github.com/metacubex/fastcompress/internal/compat"
+	"github.com/metacubex/fastcompress/zstd"
 )
 
 func main() {

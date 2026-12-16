@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/compat/rand"
+	"github.com/metacubex/fastcompress/internal/compat/rand"
 )
 
 func mustCompressor(t testing.TB, level int) *Compressor {

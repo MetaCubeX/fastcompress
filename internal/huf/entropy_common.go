@@ -8,7 +8,7 @@ import (
 	"errors"
 	"math/bits"
 
-	"github.com/vahid-sohrabloo/fastcompress/internal/fse"
+	"github.com/metacubex/fastcompress/internal/fse"
 )
 
 // ErrCorruptionDetected. C: ERROR(corruption_detected)
